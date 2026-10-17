@@ -7,6 +7,7 @@ import { BadgeCheck, Eye, EyeOff, Heart, Loader2, Lock, Mail, Phone, ShieldCheck
 import { useI18n } from '@/lib/i18n/provider'
 import { isSupabaseConfigured } from '@/lib/env'
 import { forWhomOptions, registerSchema, type ForWhom } from '@/lib/auth/register-schema'
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button'
 
 type FieldErrors = {
   name?: string
@@ -27,7 +28,7 @@ type SuccessState =
   | { kind: 'verify-email'; email: string }
   | { kind: 'done' }
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next?: string } = {}) {
   const { t } = useI18n()
   const router = useRouter()
 
@@ -298,7 +299,25 @@ export function RegisterForm() {
               <p className="mt-2 text-sm leading-relaxed text-stone-600">{t('register.subtitle')}</p>
             </div>
 
-            <form className="mt-8 space-y-5" onSubmit={onSubmit} noValidate>
+            <div className="mt-6">
+              <GoogleSignInButton
+                next={next ?? '/profile'}
+                onError={(msg) => setFormError(msg)}
+              />
+            </div>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-stone-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-3 font-semibold tracking-wider text-stone-500">
+                  {t('auth.google.or')}
+                </span>
+              </div>
+            </div>
+
+            <form className="space-y-5" onSubmit={onSubmit} noValidate>
               <div>
                 <label htmlFor="register-name" className="label">
                   {t('register.name')}

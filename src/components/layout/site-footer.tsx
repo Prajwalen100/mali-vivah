@@ -2,9 +2,9 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { Heart } from 'lucide-react'
+import { Heart, PhoneCall } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/provider'
-import { SUPPORT_WHATSAPP_NUMBER } from '@/lib/contact'
+import { SUPPORT_PHONE_CALL, SUPPORT_PHONE_DISPLAY, SUPPORT_WHATSAPP_NUMBER } from '@/lib/contact'
 
 const QUICK_LINKS = [
   { href: '/', key: 'nav.home' },
@@ -167,6 +167,24 @@ export function SiteFooter({
                 </span>
                 <span className="mt-0.5 block text-sm font-bold leading-snug text-white group-hover:text-gold-300">
                   {t('footer.whatsapp')}
+                </span>
+              </span>
+            </a>
+
+            {/* Helpline Call Link */}
+            <a
+              href={`tel:${SUPPORT_PHONE_CALL}`}
+              className="group mt-3 inline-flex max-w-xs items-center gap-3.5 rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 shadow-md transition-all hover:border-gold-400/50 hover:bg-white/10 active:scale-[0.98]"
+            >
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold-500 text-maroon-deep shadow-md transition-transform group-hover:scale-105">
+                <PhoneCall className="h-5 w-5" aria-hidden />
+              </span>
+              <span>
+                <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-white/70">
+                  Call Helpline
+                </span>
+                <span className="mt-0.5 block text-sm font-bold leading-snug text-white group-hover:text-gold-300">
+                  {SUPPORT_PHONE_DISPLAY}
                 </span>
               </span>
             </a>

@@ -9,6 +9,7 @@ import { isSupabaseConfigured } from '@/lib/env'
 import { lastTenDigits, loginSchema } from '@/lib/auth/login-schema'
 import { signInWithMobile } from '@/app/login/actions'
 import { getSafeRedirect } from '@/lib/navigation'
+import { GoogleSignInButton } from '@/components/auth/google-sign-in-button'
 
 /** Where "remember me" keeps the identifier the member actually used. */
 const REMEMBER_KEY = 'mali-vivah:remember-identifier'
@@ -55,7 +56,16 @@ export function LoginForm({ next }: { next?: string } = {}) {
       setRemember(true)
     }
     if (legacy !== null) window.localStorage.removeItem(LEGACY_REMEMBER_KEY)
-  }, [])
+
+    const oauthError = searchParams.get('error')
+    if (oauthError) {
+      if (oauthError === 'oauth') {
+        setFormError('Authentication could not be completed. Please try again or sign in with your email/mobile.')
+      } else {
+        setFormError(decodeURIComponent(oauthError))
+      }
+    }
+  }, [searchParams])
 
   const trust = useMemo(
     () => [
@@ -271,7 +281,25 @@ export function LoginForm({ next }: { next?: string } = {}) {
               <p className="mt-1.5 text-xs font-medium text-brand-700/80">{t('login.identifier.hint')}</p>
             </div>
 
-            <form className="mt-8 space-y-5" onSubmit={onSubmit} noValidate>
+            <div className="mt-6">
+              <GoogleSignInButton
+                next={targetRedirect}
+                onError={(msg) => setFormError(msg)}
+              />
+            </div>
+
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-stone-200" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white px-3 font-semibold tracking-wider text-stone-500">
+                  {t('auth.google.or')}
+                </span>
+              </div>
+            </div>
+
+            <form className="space-y-5" onSubmit={onSubmit} noValidate>
               <div>
                 <label htmlFor="login-identifier" className="label">
                   {t('login.identifier')}

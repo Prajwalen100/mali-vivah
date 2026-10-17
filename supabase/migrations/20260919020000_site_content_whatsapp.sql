@@ -142,8 +142,8 @@ INSERT INTO public.whatsapp_config (id, community_link, support_link, support_nu
 VALUES
   (1,
    NULL,
-   'https://wa.me/919000000000',
-   '919000000000')
+   'https://wa.me/919607274398',
+   '919607274398')
 ON CONFLICT (id) DO NOTHING;
 
 ALTER TABLE public.whatsapp_config ENABLE ROW LEVEL SECURITY;

@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react'
-import { SUPPORT_EMAIL, SUPPORT_PHONE_DISPLAY } from '@/lib/contact'
+import { SUPPORT_EMAIL, SUPPORT_PHONE_CALL, SUPPORT_PHONE_DISPLAY } from '@/lib/contact'
 import { getSiteContent, getWhatsAppConfig, supportWhatsappLink } from '@/lib/site-config'
 
 export const metadata: Metadata = {
@@ -192,15 +192,23 @@ export default async function AboutPage() {
               </a>
             )}
 
-            <div className="card flex items-start gap-4 p-6">
+            <a
+              href={`tel:${SUPPORT_PHONE_CALL}`}
+              className="card flex items-start gap-4 p-6 transition-shadow hover:shadow-card-float"
+            >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold-100 text-gold-700">
                 <PhoneCall className="h-5 w-5" />
               </span>
               <span>
                 <span className="font-display text-lg font-bold text-maroon">Call</span>
-                <span className="mt-1 block text-sm text-stone-600">{SUPPORT_PHONE_DISPLAY}</span>
+                <span className="mt-1 block text-base font-semibold text-stone-800 hover:text-maroon">
+                  {SUPPORT_PHONE_DISPLAY}
+                </span>
+                <span className="mt-0.5 block text-xs text-stone-500">
+                  Tap to call our support team directly.
+                </span>
               </span>
-            </div>
+            </a>
 
             <div className="card flex items-start gap-4 p-6">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-stone-100 text-stone-600">
