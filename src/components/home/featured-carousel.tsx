@@ -79,8 +79,8 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
           </Link>
         </div>
 
-        {/* cards */}
-        <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        {/* cards: displays 5 profiles across on desktop, responsive wrapping on smaller screens */}
+        <ul className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {visible.map((profile) => (
             <li key={profile.user_id}>
               <ProfileCard profile={profile} />
@@ -109,7 +109,7 @@ function ProfileCard({ profile }: { profile: FeaturedCard }) {
   const href = profile.viewerIsSignedIn ? `/profile/${profile.user_id}` : '/register'
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[22px] bg-white shadow-card-float ring-1 ring-stone-100/80">
+    <article className="flex h-full flex-col overflow-hidden rounded-[22px] bg-white shadow-card-float ring-1 ring-stone-100/80 transition-transform duration-200 hover:-translate-y-1 hover:shadow-lg">
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-brand-50">
         {profile.photo ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -125,45 +125,47 @@ function ProfileCard({ profile }: { profile: FeaturedCard }) {
             </span>
           </div>
         )}
-        <span className="absolute left-3.5 top-3.5 rounded-full bg-gold-300 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-maroon-deep shadow-sm">
+        <span className="absolute left-3 top-3 rounded-full bg-gold-300 px-2.5 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] text-maroon-deep shadow-sm">
           {t('home.featured.badge')}
         </span>
         {profile.is_boosted && (
-          <span className="absolute right-3.5 top-3.5 inline-flex items-center gap-1 rounded-full bg-maroon/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-gold-300 shadow-sm">
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-maroon/90 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide text-gold-300 shadow-sm">
             <Rocket className="h-3 w-3" /> Boosted
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col items-center px-5 pb-6 pt-5 text-center">
-        <h3 className="font-display text-[21px] font-bold leading-snug text-maroon">
+      <div className="flex flex-1 flex-col items-center px-4 pb-5 pt-4 text-center">
+        <h3 className="font-display text-[18px] font-bold leading-snug text-maroon">
           {profile.name}
-          {profile.verified && <BadgeCheck className="ml-1.5 inline h-4.5 w-4.5 align-text-bottom text-emerald-600" aria-label="Verified" />}
+          {profile.verified && <BadgeCheck className="ml-1 inline h-4 w-4 align-text-bottom text-emerald-600" aria-label="Verified" />}
         </h3>
-        <p className="mt-1 text-[13.5px] text-stone-600">
+        <p className="mt-1 text-[13px] text-stone-600">
           {profile.viewerIsPaid && profile.age != null ? (
             <>
               {profile.age} {t('home.featured.years')}
-              {profile.city ? ` | ${profile.city}, ${'Maharashtra'}` : ''}
+              {profile.city ? ` | ${profile.city}` : ''}
             </>
           ) : (
             <span className={MASK_BLUR_CLASS} aria-hidden>
-              27 {t('home.featured.years')} | Pune, Maharashtra
+              {profile.age ?? 26} {t('home.featured.years')} | {profile.city ?? 'Pune'}
             </span>
           )}
           {!profile.viewerIsPaid && <Lock className="ml-1 inline h-3.5 w-3.5 align-text-bottom text-stone-400" aria-hidden />}
         </p>
-        <p className="mt-1 text-[13.5px] text-stone-600">
-          {profile.viewerIsPaid && profile.education ? profile.education : ''}
-          {profile.occupation ? `${profile.viewerIsPaid && profile.education ? ' | ' : ''}${profile.occupation}` : 'Mali Samaj member'}
+        <p className="mt-1 line-clamp-1 text-[12.5px] text-stone-500">
+          {profile.viewerIsPaid && profile.education ? `${profile.education} | ` : ''}
+          {profile.occupation || 'Mali Samaj member'}
         </p>
 
-        <Link
-          href={href}
-          className="mt-5 inline-flex items-center justify-center rounded-full border-[1.5px] border-brand-300/80 bg-brand-50 px-9 py-2.5 text-sm font-bold text-brand-800 transition-all hover:border-brand-600 hover:bg-brand-600 hover:text-white"
-        >
-          {t('home.featured.knowMore')}
-        </Link>
+        <div className="mt-auto pt-4">
+          <Link
+            href={href}
+            className="inline-flex items-center justify-center rounded-full border-[1.5px] border-brand-300/80 bg-brand-50 px-6 py-2 text-xs font-bold text-brand-800 transition-all hover:border-brand-600 hover:bg-brand-600 hover:text-white"
+          >
+            {t('home.featured.knowMore')}
+          </Link>
+        </div>
       </div>
     </article>
   )

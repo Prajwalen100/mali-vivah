@@ -1,9 +1,19 @@
 'use client'
 
-import { CalendarDays, ChevronDown, HeartHandshake, MapPin, Search, ShieldCheck, Users } from 'lucide-react'
+import { useState, useRef, useEffect, useMemo } from 'react'
+import {
+  CalendarDays,
+  ChevronDown,
+  HeartHandshake,
+  MapPin,
+  Search,
+  ShieldCheck,
+  Sliders,
+  Users,
+  X,
+} from 'lucide-react'
 import { useI18n } from '@/lib/i18n/provider'
-
-const AGES = Array.from({ length: 43 }, (_, i) => String(18 + i))
+import { cityOptions } from '@/lib/profile/profile-schema'
 
 const CHIPS = [
   { Icon: ShieldCheck, key: 'home.search.chip1' },
@@ -13,6 +23,9 @@ const CHIPS = [
 
 export function SearchMatchesSection() {
   const { t } = useI18n()
+  const [ageFrom, setAgeFrom] = useState(21)
+  const [ageTo, setAgeTo] = useState(29)
+  const [selectedCity, setSelectedCity] = useState('')
 
   return (
     <section className="relative overflow-hidden bg-cream">
@@ -41,12 +54,12 @@ export function SearchMatchesSection() {
         <form
           action="/search"
           method="get"
-          className="relative mt-12 overflow-hidden rounded-[28px] bg-maroon-deep px-6 py-8 shadow-2xl shadow-maroon/30 sm:px-9 sm:py-9 lg:px-11"
+          className="relative mt-12 overflow-visible rounded-[28px] bg-maroon-deep px-6 py-8 shadow-2xl shadow-maroon/30 sm:px-9 sm:py-9 lg:px-11"
         >
           {/* subtle gold shimmer lines */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-40"
+            className="pointer-events-none absolute inset-0 rounded-[28px] overflow-hidden opacity-40"
             style={{
               backgroundImage:
                 'radial-gradient(circle at 8% 0%, rgba(212,160,50,0.25) 0, transparent 30%), radial-gradient(circle at 96% 100%, rgba(212,160,50,0.18) 0, transparent 26%)',
@@ -63,13 +76,16 @@ export function SearchMatchesSection() {
               </span>
             </div>
 
-            {/* Basic search only: bride/groom, age, location. The
-                sub-community filter lives in the advanced (paid) search. */}
-            <div className="mt-7 grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-[1.15fr_0.85fr_0.85fr_0.95fr_auto] lg:items-end">
+            {/* Hidden fields for age and city to ensure native form submission */}
+            <input type="hidden" name="ageFrom" value={ageFrom} />
+            <input type="hidden" name="ageTo" value={ageTo} />
+            <input type="hidden" name="location" value={selectedCity} />
+
+            <div className="mt-7 grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2 lg:grid-cols-[1.1fr_1.85fr_1.65fr_auto] lg:items-end">
               {/* Looking for */}
               <div>
                 <span className="label-white">{t('home.search.lookingFor')}</span>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2.5 flex gap-2">
                   {(['bride', 'groom'] as const).map((value) => (
                     <label key={value} className="cursor-pointer">
                       <input
@@ -79,7 +95,7 @@ export function SearchMatchesSection() {
                         defaultChecked={value === 'bride'}
                         className="peer sr-only"
                       />
-                      <span className="inline-flex items-center justify-center rounded-full border border-white/35 px-4 py-2 text-sm font-semibold text-white transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-maroon-deep peer-hover:bg-white/10 peer-checked:hover:bg-white">
+                      <span className="inline-flex items-center justify-center rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-maroon-deep peer-hover:bg-white/10 peer-checked:hover:bg-white">
                         {t(value === 'bride' ? 'home.search.bride' : 'home.search.groom')}
                       </span>
                     </label>
@@ -87,35 +103,86 @@ export function SearchMatchesSection() {
                 </div>
               </div>
 
-              {/* Age from */}
-              <Field label={t('home.search.ageFrom')}>
-                <Select name="ageFrom" placeholder={t('home.search.selectAge')} options={AGES} />
-              </Field>
+              {/* Age Range Slider */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="label-white flex items-center gap-1.5">
+                    <CalendarDays className="h-4 w-4 text-gold-400" />
+                    Age Range
+                  </span>
+                  <span className="rounded-full bg-gold-400/20 px-3 py-0.5 text-xs font-bold tracking-wide text-gold-300 ring-1 ring-gold-400/40">
+                    {ageFrom} – {ageTo} Yrs
+                  </span>
+                </div>
+                <div className="mt-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 backdrop-blur-sm">
+                  {/* Dual Slider bar */}
+                  <AgeSlider
+                    min={18}
+                    max={60}
+                    valFrom={ageFrom}
+                    valTo={ageTo}
+                    onChange={(from, to) => {
+                      setAgeFrom(from)
+                      setAgeTo(to)
+                    }}
+                  />
+                  {/* Quick preset badges */}
+                  <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-white/60">
+                    <span>18 Yrs</span>
+                    <div className="flex gap-1.5">
+                      {[
+                        { label: '21-26', from: 21, to: 26 },
+                        { label: '25-30', from: 25, to: 30 },
+                        { label: '28-35', from: 28, to: 35 },
+                      ].map((preset) => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            setAgeFrom(preset.from)
+                            setAgeTo(preset.to)
+                          }}
+                          className={`rounded-full px-2 py-0.5 transition-colors ${
+                            ageFrom === preset.from && ageTo === preset.to
+                              ? 'bg-gold-400 font-bold text-maroon-deep'
+                              : 'bg-white/10 text-white/80 hover:bg-white/20'
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                    <span>60 Yrs</span>
+                  </div>
+                </div>
+              </div>
 
-              {/* Age to */}
-              <Field label={t('home.search.ageTo')}>
-                <Select name="ageTo" placeholder={t('home.search.selectAge')} options={AGES} />
-              </Field>
+              {/* City Combobox with all Indian cities */}
+              <div>
+                <span className="label-white flex items-center gap-1.5">
+                  <MapPin className="h-4 w-4 text-gold-400" />
+                  City / Location
+                </span>
+                <div className="mt-2.5">
+                  <CityCombobox
+                    selected={selectedCity}
+                    onSelect={setSelectedCity}
+                    placeholder="Search all cities in India..."
+                  />
+                </div>
+              </div>
 
-              {/* Location */}
-              <Field label={t('home.search.location')}>
-                <Select
-                  name="location"
-                  placeholder={t('home.search.selectCity')}
-                  options={['Mumbai', 'Pune', 'Nashik', 'Nagpur', 'Thane', 'Aurangabad', 'Solapur', 'Other']}
-                  icon={<MapPin className="h-4 w-4 text-maroon/60" aria-hidden />}
-                />
-              </Field>
-
-              {/* Submit */}
-              <button
-                type="submit"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-3 text-sm font-bold text-maroon-deep shadow-lg shadow-black/10 transition-all hover:bg-gold-300 active:scale-[0.98] sm:w-auto lg:mb-px"
-              >
-                <Search className="h-4 w-4" aria-hidden />
-                {t('home.search.submit')}
-                <span aria-hidden className="transition-transform group-hover:translate-x-0.5">→</span>
-              </button>
+              {/* Submit Button */}
+              <div className="sm:col-span-2 lg:col-span-1">
+                <button
+                  type="submit"
+                  className="group inline-flex h-[46px] w-full items-center justify-center gap-2.5 rounded-full bg-gold-400 px-7 text-sm font-bold text-maroon-deep shadow-lg shadow-black/20 transition-all hover:bg-gold-300 active:scale-[0.98] lg:w-auto"
+                >
+                  <Search className="h-4 w-4" aria-hidden />
+                  {t('home.search.submit')}
+                  <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+                </button>
+              </div>
             </div>
           </div>
         </form>
@@ -136,51 +203,228 @@ export function SearchMatchesSection() {
   )
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+/**
+ * Interactive Dual Range Slider for Age
+ */
+function AgeSlider({
+  min,
+  max,
+  valFrom,
+  valTo,
+  onChange,
+}: {
+  min: number
+  max: number
+  valFrom: number
+  valTo: number
+  onChange: (from: number, to: number) => void
+}) {
+  const range = max - min
+  const leftPercent = Math.max(0, Math.min(100, ((valFrom - min) / range) * 100))
+  const rightPercent = Math.max(0, Math.min(100, ((valTo - min) / range) * 100))
+
   return (
-    <div>
-      <span className="label-white">{label}</span>
-      <div className="mt-2">{children}</div>
+    <div className="relative flex h-6 w-full items-center">
+      {/* Background Track */}
+      <div className="absolute h-2 w-full rounded-full bg-white/25" />
+
+      {/* Active Gold Highlight Track */}
+      <div
+        className="absolute h-2 rounded-full bg-gradient-to-r from-gold-400 to-amber-300 shadow-sm"
+        style={{
+          left: `${leftPercent}%`,
+          width: `${rightPercent - leftPercent}%`,
+        }}
+      />
+
+      {/* Invisible Range Input for Min Age */}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        value={valFrom}
+        onChange={(e) => {
+          const next = Math.min(Number(e.target.value), valTo - 1)
+          onChange(next, valTo)
+        }}
+        className="pointer-events-auto absolute z-20 w-full appearance-none bg-transparent opacity-0 cursor-pointer"
+        style={{ height: '24px' }}
+        aria-label="Minimum Age"
+      />
+
+      {/* Invisible Range Input for Max Age */}
+      <input
+        type="range"
+        min={min}
+        max={max}
+        value={valTo}
+        onChange={(e) => {
+          const next = Math.max(Number(e.target.value), valFrom + 1)
+          onChange(valFrom, next)
+        }}
+        className="pointer-events-auto absolute z-20 w-full appearance-none bg-transparent opacity-0 cursor-pointer"
+        style={{ height: '24px' }}
+        aria-label="Maximum Age"
+      />
+
+      {/* Visual Min Thumb */}
+      <div
+        className="pointer-events-none absolute -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md ring-2 ring-gold-400 transition-transform"
+        style={{ left: `${leftPercent}%` }}
+      >
+        <span className="h-2 w-2 rounded-full bg-maroon-deep" />
+      </div>
+
+      {/* Visual Max Thumb */}
+      <div
+        className="pointer-events-none absolute -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md ring-2 ring-gold-400 transition-transform"
+        style={{ left: `${rightPercent}%` }}
+      >
+        <span className="h-2 w-2 rounded-full bg-maroon-deep" />
+      </div>
     </div>
   )
 }
 
-function Select({
-  name,
+/**
+ * Searchable City Combobox with 120+ Indian Cities and Smooth Scroll
+ */
+function CityCombobox({
+  selected,
+  onSelect,
   placeholder,
-  options,
-  icon,
 }: {
-  name: string
+  selected: string
+  onSelect: (city: string) => void
   placeholder: string
-  options: string[]
-  icon?: React.ReactNode
 }) {
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const containerRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // Filter cities based on typed query
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return cityOptions
+    return cityOptions.filter((c) => c.toLowerCase().includes(q))
+  }, [query])
+
+  // Close on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [])
+
   return (
-    <div className="relative">
-      {icon ? (
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2">{icon}</span>
-      ) : (
-        <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-maroon/60" aria-hidden />
-      )}
-      <select
-        name={name}
-        defaultValue=""
-        className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-10 pr-9 text-sm font-medium text-stone-800 outline-none transition-colors focus:ring-2 focus:ring-gold-400"
+    <div ref={containerRef} className="relative w-full">
+      <div
+        className={`relative flex items-center rounded-full border bg-white transition-all ${
+          open ? 'border-gold-400 ring-2 ring-gold-400/50' : 'border-white'
+        }`}
       >
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-500"
-        aria-hidden
-      />
+        <MapPin className="pointer-events-none absolute left-3.5 h-4 w-4 text-maroon/70" />
+        <input
+          ref={inputRef}
+          type="text"
+          value={open ? query : selected || query}
+          onChange={(e) => {
+            setQuery(e.target.value)
+            if (!open) setOpen(true)
+          }}
+          onFocus={() => {
+            setOpen(true)
+            setQuery('')
+          }}
+          placeholder={selected || placeholder}
+          className="h-[46px] w-full rounded-full bg-transparent pl-10 pr-16 text-sm font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none"
+        />
+
+        <div className="absolute right-3 flex items-center gap-1">
+          {selected && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onSelect('')
+                setQuery('')
+                inputRef.current?.focus()
+              }}
+              className="rounded-full p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-600"
+              aria-label="Clear city selection"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            className="p-1 text-stone-400 hover:text-stone-600"
+            aria-label="Toggle city list"
+          >
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${open ? 'rotate-180' : ''}`}
+            />
+          </button>
+        </div>
+      </div>
+
+      {/* Floating Dropdown with Smooth Scroll */}
+      {open && (
+        <div className="absolute left-0 top-full z-50 mt-2 max-h-64 w-full overflow-hidden rounded-2xl border border-stone-200 bg-white p-1.5 shadow-2xl ring-1 ring-black/5 animate-in fade-in-50 zoom-in-95">
+          <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100">
+            {filtered.length} Cities in India
+          </div>
+          <ul className="max-h-52 overflow-y-auto scroll-smooth py-1">
+            {filtered.length === 0 ? (
+              <li className="px-4 py-3 text-center text-xs text-stone-500">
+                No city matched &ldquo;{query}&rdquo;
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelect(query)
+                    setOpen(false)
+                  }}
+                  className="mt-1 block w-full text-center text-xs font-semibold text-maroon hover:underline"
+                >
+                  Use &ldquo;{query}&rdquo; anyway
+                </button>
+              </li>
+            ) : (
+              filtered.map((city) => {
+                const isSelected = selected === city
+                return (
+                  <li key={city}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelect(city)
+                        setQuery('')
+                        setOpen(false)
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-left text-sm transition-colors ${
+                        isSelected
+                          ? 'bg-maroon text-white font-semibold'
+                          : 'text-stone-700 hover:bg-gold-50 hover:text-maroon'
+                      }`}
+                    >
+                      <span>{city}</span>
+                      {isSelected && (
+                        <span className="text-xs font-bold text-gold-300">✓</span>
+                      )}
+                    </button>
+                  </li>
+                )
+              })
+            )}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }
