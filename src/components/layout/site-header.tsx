@@ -10,7 +10,14 @@ import { NotificationBell } from '@/components/layout/notification-bell'
 import { MessagesNavItem } from '@/components/chat/messages-nav-item'
 import { isSupabaseConfigured } from '@/lib/env'
 
-const NAV = [
+const PUBLIC_NAV = [
+  { href: '/', key: 'nav.home' },
+  { href: '/success-stories', key: 'nav.stories' },
+  { href: '/packages', key: 'nav.packages' },
+  { href: '/about', key: 'nav.about' },
+]
+
+const AUTH_NAV = [
   { href: '/', key: 'nav.home' },
   { href: '/brides', key: 'nav.brides' },
   { href: '/grooms', key: 'nav.grooms' },
@@ -110,7 +117,7 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-5 lg:flex xl:gap-6" aria-label="Primary">
-          {NAV.map((item) => {
+          {(userId ? AUTH_NAV : PUBLIC_NAV).map((item) => {
             const active = item.href === '/' ? pathname === '/' : pathname?.startsWith(item.href.split('?')[0])
             return (
               <Link
@@ -177,7 +184,7 @@ export function SiteHeader() {
       {open && (
         <div className="border-t border-stone-200/70 bg-cream pb-2 lg:hidden">
           <div className="container-page flex flex-col gap-1 py-4">
-            {NAV.map((item) => (
+            {(userId ? AUTH_NAV : PUBLIC_NAV).map((item) => (
               <Link
                 key={item.key}
                 href={item.href}

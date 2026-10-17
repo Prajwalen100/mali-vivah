@@ -92,16 +92,56 @@ export function HeroSection() {
             </Link>
           </div>
 
-          <div className="mt-9 flex items-center gap-3">
-            <span className="flex items-center gap-1" aria-label={t('home.hero.rating')}>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-[18px] w-[18px] fill-amber-400 text-amber-400" aria-hidden />
-              ))}
-            </span>
-            <span>
-              <span className="block text-[15px] font-bold text-ink">{t('home.hero.rating')}</span>
-              <span className="block text-[13px] text-stone-500">{t('home.hero.trustedBy')}</span>
-            </span>
+          {/* Attractive Trust Badge: Avatars + 4.9 Rating + Trusted by 1000+ Families */}
+          <div className="mt-9 inline-flex flex-wrap items-center gap-3.5 rounded-2xl border border-gold-400/40 bg-white/85 p-2.5 pr-5 shadow-sm backdrop-blur-sm sm:rounded-full">
+            {/* Overlapping member avatars cluster */}
+            <div className="flex -space-x-2.5 overflow-hidden pl-1">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/profiles/bride-1.jpg"
+                alt="Member"
+                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/profiles/groom-1.jpg"
+                alt="Member"
+                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/profiles/bride-2.jpg"
+                alt="Member"
+                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/profiles/groom-2.jpg"
+                alt="Member"
+                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
+              />
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold-400 text-[10.5px] font-black tracking-tight text-maroon-deep ring-2 ring-white shadow-sm">
+                +1k
+              </span>
+            </div>
+
+            {/* Stars & Trust Text */}
+            <div className="flex flex-col">
+              <div className="flex items-center gap-1.5">
+                <span className="flex items-center gap-0.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />
+                  ))}
+                </span>
+                <span className="rounded-full bg-amber-100/80 px-2 py-0.5 text-[11.5px] font-black text-amber-900 ring-1 ring-amber-300/70">
+                  4.9 / 5.0
+                </span>
+              </div>
+              <p className="mt-0.5 text-[13.5px] font-bold text-ink">
+                {t('home.hero.trustedBy')}{' '}
+                <span className="font-medium text-stone-500">· {t('home.hero.ratingSub')}</span>
+              </p>
+            </div>
           </div>
         </div>
 
