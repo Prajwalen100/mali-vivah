@@ -80,7 +80,7 @@ export default async function AdminBoostsPage() {
             the form below.
           </p>
         )}
-        <div className="mt-4 grid grid-cols-2 gap-4">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-semibold text-stone-500">Add-on price (INR)</span>
             <input

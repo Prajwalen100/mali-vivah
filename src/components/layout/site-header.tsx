@@ -10,12 +10,8 @@ import { NotificationBell } from '@/components/layout/notification-bell'
 import { MessagesNavItem } from '@/components/chat/messages-nav-item'
 import { isSupabaseConfigured } from '@/lib/env'
 
-const PUBLIC_NAV = [
-  { href: '/', key: 'nav.home' },
-  { href: '/success-stories', key: 'nav.stories' },
-  { href: '/packages', key: 'nav.packages' },
-  { href: '/about', key: 'nav.about' },
-]
+// Signed-out visitors see no primary nav links — the full menu unlocks after login.
+const PUBLIC_NAV: { href: string; key: string }[] = []
 
 const AUTH_NAV = [
   { href: '/', key: 'nav.home' },
@@ -28,7 +24,7 @@ const AUTH_NAV = [
 
 function BrandMark() {
   return (
-    <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden className="h-11 w-11 shrink-0 sm:h-[52px] sm:w-[52px]">
+    <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden className="h-10 w-10 shrink-0 sm:h-[52px] sm:w-[52px]">
       {/* Couple silhouette approximation */}
       <path
         d="M26 44c-9.5-4.6-16-9.7-16-16.4 0-4.4 3.2-7.6 7.2-7.6 2.5 0 4.6 1.2 5.9 3.1L26 26l2.9-2.9a7.3 7.3 0 0 1 5.9-3.1c4 0 7.2 3.2 7.2 7.6C42 34.3 35.5 39.4 26 44Z"
@@ -89,6 +85,21 @@ export function SiteHeader() {
     }
   }, [])
 
+  // Route changes close the sheet, so a tap on a link never leaves it hanging open.
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
+
+  // While the sheet is open the page behind it must not scroll.
+  useEffect(() => {
+    if (!open) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
   async function signOut() {
     if (!isSupabaseConfigured) return
     const { createClient } = await import('@/lib/supabase/client')
@@ -101,22 +112,23 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur">
-      <div className="container-page flex min-h-[76px] items-center justify-between gap-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+      <div className="container-page flex min-h-[64px] items-center justify-between gap-2 py-2.5 sm:min-h-[76px] sm:gap-4 sm:py-3">
+        <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" onClick={() => setOpen(false)}>
           <BrandMark />
-          <span className="leading-none">
-            <span className="font-display text-[22px] font-bold tracking-tight sm:text-2xl">
+          <span className="min-w-0 leading-none">
+            <span className="block truncate font-display text-[19px] font-bold tracking-tight sm:text-2xl">
               <span className="text-maroon">{t('brand.name')}</span>
               <span className="text-gold-600">{t('brand.tld')}</span>
             </span>
-            <span className="mt-1.5 flex items-center gap-1.5 text-[8.5px] font-semibold uppercase tracking-[0.14em] text-stone-500">
+            {/* The tagline needs room to breathe — it only appears once there is some. */}
+            <span className="mt-1.5 hidden items-center gap-1.5 whitespace-nowrap text-[8.5px] font-semibold uppercase tracking-[0.14em] text-stone-500 sm:flex xl:hidden 2xl:flex">
               <span className="h-px w-4 bg-gold-500/70" aria-hidden />
               {t('brand.tagline')}
             </span>
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-5 lg:flex xl:gap-6" aria-label="Primary">
+        <nav className="hidden items-center gap-4 xl:flex 2xl:gap-6" aria-label="Primary">
           {(userId ? AUTH_NAV : PUBLIC_NAV).map((item) => {
             const active = item.href === '/' ? pathname === '/' : pathname?.startsWith(item.href.split('?')[0])
             return (
@@ -124,7 +136,7 @@ export function SiteHeader() {
                 key={item.key}
                 href={item.href}
                 className={[
-                  'relative py-2 text-[13.5px] font-medium transition-colors',
+                  'relative whitespace-nowrap py-2 text-[13.5px] font-medium transition-colors',
                   active ? 'text-maroon' : 'text-stone-800 hover:text-maroon',
                 ].join(' ')}
               >
@@ -137,14 +149,14 @@ export function SiteHeader() {
           {userId && <MessagesNavItem userId={userId} />}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2.5 xl:flex">
           <LanguageToggle />
           {userId && <NotificationBell userId={userId} />}
           {userId ? (
             <>
               <Link
                 href="/profile"
-                className="group inline-flex items-center gap-2 rounded-full bg-maroon px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-maroon/25 transition-all hover:bg-maroon-dark"
+                className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-maroon px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-maroon/25 transition-all hover:bg-maroon-dark 2xl:px-5"
               >
                 <UserRound className="h-4 w-4" aria-hidden />
                 {t('nav.myProfile')}
@@ -152,16 +164,19 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={signOut}
-                className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 transition-all hover:border-brand-400 hover:text-brand-700"
+                title={t('nav.signOut')}
+                aria-label={t('nav.signOut')}
+                className="inline-flex h-[42px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-stone-300 bg-white px-3 text-sm font-semibold text-stone-700 transition-all hover:border-brand-400 hover:text-brand-700 2xl:px-4"
               >
                 <LogOut className="h-4 w-4" aria-hidden />
-                {t('nav.signOut')}
+                {/* The label only fits once there is room; the icon carries it otherwise. */}
+                <span className="hidden 2xl:inline">{t('nav.signOut')}</span>
               </button>
             </>
           ) : (
             <Link
               href="/login"
-              className="group inline-flex items-center gap-2 rounded-full bg-maroon px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-maroon/25 transition-all hover:bg-maroon-dark"
+              className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-maroon px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-maroon/25 transition-all hover:bg-maroon-dark 2xl:px-5"
             >
               <UserRound className="h-4 w-4" aria-hidden />
               {t('nav.loginRegister')}
@@ -172,7 +187,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="grid h-10 w-10 place-items-center rounded-lg text-stone-700 hover:bg-cream-dark lg:hidden"
+          className="-mr-1 grid h-11 w-11 shrink-0 place-items-center rounded-lg text-stone-700 hover:bg-cream-dark xl:hidden"
           aria-label="Toggle menu"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -182,14 +197,14 @@ export function SiteHeader() {
       </div>
 
       {open && (
-        <div className="border-t border-stone-200/70 bg-cream pb-2 lg:hidden">
+        <div className="max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain border-t border-stone-200/70 bg-cream pb-2 xl:hidden">
           <div className="container-page flex flex-col gap-1 py-4">
             {(userId ? AUTH_NAV : PUBLIC_NAV).map((item) => (
               <Link
                 key={item.key}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-stone-700 hover:bg-cream-dark"
+                className="rounded-lg px-3 py-3 text-[15px] font-medium text-stone-700 hover:bg-cream-dark active:bg-cream-dark"
               >
                 {t(item.key)}
               </Link>

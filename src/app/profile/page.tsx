@@ -33,6 +33,7 @@ import type {
   ProfileViewStats,
   VisibilityReason,
 } from '@/lib/supabase/database.types'
+import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = { title: 'My Profile' }
 
@@ -43,6 +44,7 @@ export default async function ProfileDashboardPage({
 }: {
   searchParams?: { published?: string; joined?: string; launch?: string }
 }) {
+  const { t, locale } = getT()
   if (!isSupabaseConfigured) redirect('/login')
 
   const supabase = createClient()
@@ -162,11 +164,11 @@ export default async function ProfileDashboardPage({
   // Publish-readiness checklist — must match the server-side gate
   // (enforce_publishable_profile in migration 08).
   const checklist: { label: string; done: boolean }[] = [
-    { label: 'Gender, birth date & city', done: Boolean(mp?.gender && mp?.date_of_birth && mp?.city) },
-    { label: 'Education & occupation', done: Boolean(mp?.education && mp?.occupation) },
-    { label: 'Profile photo', done: profilePhotos.length > 0 },
-    { label: 'Family photo', done: hasFamilyPhoto },
-    { label: 'Partner preferences', done: Boolean(pp) },
+    { label: t('dash.check.basics'), done: Boolean(mp?.gender && mp?.date_of_birth && mp?.city) },
+    { label: t('dash.check.education'), done: Boolean(mp?.education && mp?.occupation) },
+    { label: t('dash.check.photo'), done: profilePhotos.length > 0 },
+    { label: t('dash.check.familyPhoto'), done: hasFamilyPhoto },
+    { label: t('dash.check.preferences'), done: Boolean(pp) },
   ]
   const done = checklist.filter((c) => c.done).length
   const completeness = Math.round((done / checklist.length) * 100)
@@ -186,9 +188,10 @@ export default async function ProfileDashboardPage({
           <div className="mx-auto mb-6 flex max-w-3xl items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-900">
             <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
             <span>
-              <span className="font-bold">Welcome, {fullName} — your email is verified.</span>{' '}
-              Finish the checklist below and press Publish to go live: the sooner the profile is
-              complete, the sooner families can find you.
+              <span className="font-bold">
+                {t('dash.welcome.a')} {fullName}{t('dash.welcome.b')}
+              </span>{' '}
+              {t('dash.welcome.body')}
             </span>
           </div>
         )}
@@ -197,8 +200,7 @@ export default async function ProfileDashboardPage({
           <div className="mx-auto mb-6 flex max-w-3xl items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-900">
             <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
             <span>
-              Your profile is now live and visible in Browse &amp; Search. Families can now find you
-              and express interest.
+              {t('dash.published')}
             </span>
           </div>
         )}
@@ -228,23 +230,21 @@ export default async function ProfileDashboardPage({
           <div className="mx-auto mb-8 flex max-w-3xl items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-900">
             <Crown className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
             <span>
-              Active package till{' '}
+              {t('dash.activeTill')}{' '}
               <span className="font-semibold">
-                {new Date(subscription.expires_at).toLocaleDateString('en-IN', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                })}
-              </span>{' '}
-              — all profile details are unlocked for you.{' '}
+                {new Date(subscription.expires_at).toLocaleDateString(
+                  locale === 'mr' ? 'mr-IN' : 'en-IN',
+                  { day: 'numeric', month: 'short', year: 'numeric' }
+                )}
+              </span>. {t('packages.active.unlocked')}{' '}
               <Link href="/packages" className="font-semibold underline underline-offset-2">
-                Manage
+                {t('dash.manage')}
               </Link>
             </span>
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr]">
           {/* left: profile summary card */}
           <div className="card overflow-hidden">
             <div className="relative h-40 bg-gradient-to-br from-maroon-deep to-brand-700">
@@ -260,7 +260,7 @@ export default async function ProfileDashboardPage({
                 <div className="flex items-center gap-2">
                   <BadgeCheck className="h-5 w-5 text-gold-300" />
                   <span className="text-sm font-semibold">
-                    {visibility?.is_public ? 'Live profile' : 'Not publicly visible'}
+                    {visibility?.is_public ? t('dash.liveProfile') : t('dash.notVisible')}
                   </span>
                 </div>
                 <h1 className="mt-1 font-display text-3xl font-bold">{fullName}</h1>
@@ -289,18 +289,18 @@ export default async function ProfileDashboardPage({
                   <p className="mt-0.5 truncate text-sm text-stone-600">
                     {/* Career summary — business name joins as its own segment
                         when present (separate from company, which this line
-                        has never shown — existing rows render untouched). */}
+                        has never shown, existing rows render untouched). */}
                     {[mp?.education, mp?.occupation, mp?.business_name]
                       .filter(Boolean)
-                      .join(' · ') || 'Add your education & occupation'}
+                      .join(' · ') || t('dash.addEducation')}
                   </p>
                   <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-stone-500">
                     {[mp?.community?.name, mp?.sub_community_row?.name ?? mp?.sub_community]
                       .filter(Boolean)
-                      .join(' · ') || 'Community not set'}
+                      .join(' · ') || t('dash.noCommunity')}
                     {mp?.verified_at && (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
-                        <BadgeCheck className="h-3 w-3" /> Verified
+                        <BadgeCheck className="h-3 w-3" /> {t('card.verified')}
                       </span>
                     )}
                   </p>
@@ -309,7 +309,7 @@ export default async function ProfileDashboardPage({
 
               <div className="mt-5">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="font-semibold text-stone-700">Publish readiness</span>
+                  <span className="font-semibold text-stone-700">{t('dash.readiness')}</span>
                   <span className="font-bold text-maroon">{completeness}%</span>
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-stone-100">
@@ -334,16 +334,16 @@ export default async function ProfileDashboardPage({
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/profile/edit" className="btn-primary">
-                  <Pencil className="h-4 w-4" /> {readyToPublish ? 'Edit profile' : 'Complete your profile'}
+                  <Pencil className="h-4 w-4" /> {readyToPublish ? t('dash.editProfile') : t('dash.completeProfile')}
                 </Link>
                 <Link href="/search" className="btn-secondary">
-                  <Search className="h-4 w-4" /> Browse matches
+                  <Search className="h-4 w-4" /> {t('dash.browseMatches')}
                 </Link>
                 <Link href="/matches" className="btn-secondary">
-                  <Star className="h-4 w-4" /> Daily 5
+                  <Star className="h-4 w-4" /> {t('matches.title')}
                 </Link>
                 <Link href="/profile/settings" className="btn-secondary">
-                  <Settings className="h-4 w-4" /> Settings & privacy
+                  <Settings className="h-4 w-4" /> {t('settings.title')}
                 </Link>
               </div>
             </div>
@@ -355,22 +355,22 @@ export default async function ProfileDashboardPage({
               <StatCard
                 href="/interests"
                 icon={Heart}
-                label="New interests"
+                label={t('dash.newInterests')}
                 value={String((await countPendingInterests(supabase, user.id)))}
               />
               {viewStats.allowed ? (
                 <StatCard
                   href="/profile/views"
                   icon={Eye}
-                  label="Profile views"
+                  label={t('dash.profileViews')}
                   value={String(viewStats.total ?? 0)}
                 />
               ) : (
                 <LockedStatCard
                   href="/packages"
                   icon={Eye}
-                  label="Profile views"
-                  hint="Upgrade to see how many people viewed your profile."
+                  label={t('dash.profileViews')}
+                  hint={t('dash.profileViews.hint')}
                 />
               )}
             </div>
@@ -399,35 +399,50 @@ export default async function ProfileDashboardPage({
             />
 
             <div className="card p-6">
-              <h2 className="font-display text-lg font-bold text-maroon">Partner preferences</h2>
+              <h2 className="font-display text-lg font-bold text-maroon">{t('dash.preferences')}</h2>
               {pp ? (
                 <dl className="mt-4 space-y-2 text-sm">
-                  <Row label="Looking for" value={pp.preferred_gender === 'male' ? 'Groom' : 'Bride'} />
-                  <Row label="Age" value={`${pp.min_age} – ${pp.max_age}`} />
-                  {pp.preferred_cities.length > 0 && <Row label="Cities" value={pp.preferred_cities.join(', ')} />}
+                  <Row
+                    label={t('home.search.lookingFor')}
+                    value={
+                      pp.preferred_gender === 'male'
+                        ? t('home.search.groom')
+                        : t('home.search.bride')
+                    }
+                  />
+                  <Row label={t('dash.age')} value={`${pp.min_age} – ${pp.max_age}`} />
+                  {pp.preferred_cities.length > 0 && (
+                    <Row label={t('dash.cities')} value={pp.preferred_cities.join(', ')} />
+                  )}
                   {pp.preferred_sub_communities.length > 0 && (
-                    <Row label="Sub-communities" value={pp.preferred_sub_communities.join(', ')} />
+                    <Row
+                      label={t('dash.subCommunities')}
+                      value={pp.preferred_sub_communities.join(', ')}
+                    />
                   )}
                 </dl>
               ) : (
-                <p className="mt-3 text-sm text-stone-500">No preferences yet — add them while editing your profile.</p>
+                <p className="mt-3 text-sm text-stone-500">{t('dash.noPreferences')}</p>
               )}
             </div>
 
             <div className="card p-6">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-lg font-bold text-maroon">Account</h2>
+                <h2 className="font-display text-lg font-bold text-maroon">{t('dash.account')}</h2>
                 <Link
                   href="/profile/settings"
                   className="text-xs font-bold text-maroon underline underline-offset-2 hover:text-maroon-dark"
                 >
-                  Settings &amp; privacy
+                  {t('settings.title')}
                 </Link>
               </div>
               <dl className="mt-4 space-y-2 text-sm">
-                <Row label="Email" value={user.email ?? '—'} />
-                <Row label="Mobile" value={profileRes.data?.mobile ?? '—'} />
-                <Row label="Registered for" value={profileRes.data?.for_whom ?? 'self'} />
+                <Row label={t('register.email')} value={user.email ?? '—'} />
+                <Row label={t('register.mobile')} value={profileRes.data?.mobile ?? '—'} />
+                <Row
+                  label={t('dash.registeredFor')}
+                  value={profileRes.data?.for_whom ?? t('dash.self')}
+                />
               </dl>
             </div>
 
@@ -437,7 +452,7 @@ export default async function ProfileDashboardPage({
 
         {mp?.about_me && (
           <div className="card mx-auto mt-6 max-w-3xl p-6">
-            <h2 className="font-display text-lg font-bold text-maroon">About me</h2>
+            <h2 className="font-display text-lg font-bold text-maroon">{t('profile.aboutMe')}</h2>
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-stone-600">{mp.about_me}</p>
           </div>
         )}

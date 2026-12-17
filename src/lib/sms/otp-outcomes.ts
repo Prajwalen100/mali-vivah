@@ -55,13 +55,13 @@ export function maskMobile(mobile: string | null | undefined): string {
  */
 export const PREFLIGHT_MESSAGES: Record<string, string> = {
   OTP_SMS_UNREACHABLE:
-    'SMS status could not be confirmed on this deployment right now. No code was sent — please try again shortly.',
+    'SMS status could not be confirmed on this deployment right now. No code was sent, please try again shortly.',
   OTP_PHONE_DISABLED:
-    'Mobile verification is switched off on this deployment. No code was sent — please contact support.',
+    'Mobile verification is switched off on this deployment. No code was sent, please contact support.',
   OTP_SMS_NOT_CONFIGURED:
-    'SMS delivery is not configured on this deployment yet. No code was sent — please contact support.',
+    'SMS delivery is not configured on this deployment yet. No code was sent, please contact support.',
   OTP_SMS_PROVIDER_MISMATCH:
-    'SMS delivery is misconfigured on this deployment. No code was sent — please contact support.',
+    'SMS delivery is misconfigured on this deployment. No code was sent, please contact support.',
   OTP_SMS_TEST_PROVIDER:
     'SMS delivery is running in local test mode on this deployment, so no real code can be sent. Please contact support.',
 }
@@ -90,7 +90,7 @@ const PROVIDER_ERROR: SendFailure = {
   code: 'OTP_PROVIDER_ERROR',
   httpStatus: 502,
   message:
-    'The SMS provider refused to send the code just now. Nothing was delivered — please try again shortly.',
+    'The SMS provider refused to send the code just now. Nothing was delivered, please try again shortly.',
 }
 
 /**

@@ -66,7 +66,7 @@ function FeatureCard({ feature }: { feature: Feature }) {
   const { t } = useI18n()
   const { Icon, iconClass } = feature
   return (
-    <article className="group rounded-2xl bg-brand-50 px-6 py-7 text-center ring-1 ring-brand-100/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-card-float sm:px-7 sm:py-8">
+    <article className="group flex h-full flex-col items-center justify-center rounded-2xl bg-brand-50 px-5 py-6 text-center ring-1 ring-brand-100/70 transition-all duration-300 hover:-translate-y-1 hover:shadow-card-float sm:px-7 sm:py-8">
       <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-white shadow-sm ring-1 ring-brand-100">
         <Icon className={`h-[22px] w-[22px] ${iconClass}`} aria-hidden />
       </span>
@@ -75,6 +75,21 @@ function FeatureCard({ feature }: { feature: Feature }) {
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-stone-600">{t(feature.bodyKey)}</p>
     </article>
+  )
+}
+
+function FeatureColumn({ features, className = '' }: { features: Feature[]; className?: string }) {
+  return (
+    <ul className={`grid auto-rows-fr gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-1 ${className}`}>
+      {features.map((feature, i) => (
+        <li
+          key={feature.titleKey}
+          className={i === features.length - 1 ? 'sm:col-span-2 md:col-span-1' : ''}
+        >
+          <FeatureCard feature={feature} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -106,13 +121,13 @@ export function WhyChooseSection() {
       <LeafSprig className="pointer-events-none absolute left-[3%] top-8 hidden h-20 w-10 -rotate-12 opacity-60 lg:block" />
       <LeafSprig className="pointer-events-none absolute bottom-10 right-[3%] hidden h-24 w-12 rotate-[150deg] opacity-50 lg:block" />
 
-      <div className="container-page relative py-20 sm:py-24">
+      <div className="container-page relative py-14 sm:py-20">
         {/* heading */}
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-600">
             {t('home.whyChoose.kicker')}
           </p>
-          <h2 className="mt-3 font-display text-5xl font-bold tracking-tight text-maroon sm:text-6xl">
+          <h2 className="mt-3 font-display text-[clamp(2rem,9vw,3rem)] font-bold tracking-tight text-maroon sm:text-6xl">
             {t('brand.name')}
             <span className="text-gold-600">{t('brand.tld')}</span>
             <span className="text-ink">?</span>
@@ -123,19 +138,13 @@ export function WhyChooseSection() {
         </div>
 
         {/* feature columns + emblem */}
-        <div className="mt-14 grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr] lg:gap-14">
+        <div className="mt-14 grid items-stretch gap-10 lg:grid-cols-[1fr_auto_1fr] lg:gap-14">
           {/* left column */}
-          <ul className="order-2 grid gap-5 sm:grid-cols-2 lg:order-1 lg:grid-cols-1">
-            {LEFT_FEATURES.map((feature) => (
-              <li key={feature.titleKey}>
-                <FeatureCard feature={feature} />
-              </li>
-            ))}
-          </ul>
+          <FeatureColumn features={LEFT_FEATURES} className="order-2 lg:order-1" />
 
           {/* trust emblem */}
-          <div className="order-1 flex justify-center lg:order-2">
-            <div className="relative h-64 w-64 sm:h-72 sm:w-72">
+          <div className="order-1 flex justify-center self-center lg:order-2">
+            <div className="relative h-56 w-56 sm:h-72 sm:w-72">
               <span aria-hidden className="absolute inset-0 rounded-full border border-gold-400/40" />
               <span aria-hidden className="absolute -inset-2.5 rounded-full border border-dashed border-gold-400/50" />
               <span aria-hidden className="absolute -inset-5 hidden rounded-full border border-gold-300/40 sm:block" />
@@ -143,28 +152,22 @@ export function WhyChooseSection() {
                 <p className="text-[11px] font-bold uppercase tracking-[0.34em] text-gold-600">
                   {t('home.whyChoose.badge.kicker')}
                 </p>
-                <p className="mt-2 font-display text-6xl font-bold leading-none text-maroon sm:text-7xl">
+                <p className="mt-2 font-display text-5xl font-bold leading-none text-maroon sm:text-7xl">
                   {t('home.whyChoose.badge.count')}
                 </p>
-                <p className="mt-3 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.28em] text-stone-700">
-                  <span aria-hidden className="h-px w-5 bg-gold-500/70" />
-                  <Heart className="h-3.5 w-3.5 fill-maroon text-maroon" aria-hidden />
+                <p className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-700 sm:text-[11px] sm:tracking-[0.28em]">
+                  <span aria-hidden className="hidden h-px w-5 bg-gold-500/70 xs:block" />
+                  <Heart className="h-3 w-3 shrink-0 fill-maroon text-maroon sm:h-3.5 sm:w-3.5" aria-hidden />
                   {t('home.whyChoose.badge.label')}
-                  <Heart className="h-3.5 w-3.5 fill-maroon text-maroon" aria-hidden />
-                  <span aria-hidden className="h-px w-5 bg-gold-500/70" />
+                  <Heart className="h-3 w-3 shrink-0 fill-maroon text-maroon sm:h-3.5 sm:w-3.5" aria-hidden />
+                  <span aria-hidden className="hidden h-px w-5 bg-gold-500/70 xs:block" />
                 </p>
               </div>
             </div>
           </div>
 
           {/* right column */}
-          <ul className="order-3 grid gap-5 sm:grid-cols-2 lg:mt-16 lg:grid-cols-1">
-            {RIGHT_FEATURES.map((feature) => (
-              <li key={feature.titleKey}>
-                <FeatureCard feature={feature} />
-              </li>
-            ))}
-          </ul>
+          <FeatureColumn features={RIGHT_FEATURES} className="order-3" />
         </div>
 
         {/* closing tagline */}

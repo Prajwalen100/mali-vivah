@@ -75,7 +75,7 @@ export function PurchaseButton({
       return
     }
     if (packageId <= 0) {
-      setError('Packages are not loaded from the database yet — please retry shortly.')
+      setError('Packages are not loaded from the database yet, please retry shortly.')
       return
     }
 
@@ -203,7 +203,7 @@ export function PurchaseButton({
         </p>
       )}
       <p className={`text-center text-[11px] ${featured ? 'text-white/60' : 'text-stone-500'}`}>
-        Secure payment by Razorpay — your details never leave the payment page.
+        Secure payment by Razorpay, your details never leave the payment page.
       </p>
     </div>
   )

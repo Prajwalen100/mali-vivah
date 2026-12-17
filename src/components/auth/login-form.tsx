@@ -6,8 +6,8 @@ import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { Eye, EyeOff, Heart, IdCard, Lock, ShieldCheck, Sparkles, Users } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/provider'
 import { isSupabaseConfigured } from '@/lib/env'
-import { lastTenDigits, loginSchema } from '@/lib/auth/login-schema'
-import { signInWithMobile } from '@/app/login/actions'
+import { lastTenDigits, loginSchema, parseIdentifier } from '@/lib/auth/login-schema'
+import { requestPasswordReset, signInWithMobile } from '@/app/login/actions'
 import { getSafeRedirect } from '@/lib/navigation'
 import { GoogleSignInButton } from '@/components/auth/google-sign-in-button'
 
@@ -44,6 +44,7 @@ export function LoginForm({ next }: { next?: string } = {}) {
   const [formError, setFormError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [forgotBusy, setForgotBusy] = useState(false)
 
   useEffect(() => {
     const saved = window.localStorage.getItem(REMEMBER_KEY)
@@ -84,6 +85,51 @@ export function LoginForm({ next }: { next?: string } = {}) {
   function persistIdentifier(value: string | null) {
     if (remember && value) window.localStorage.setItem(REMEMBER_KEY, value)
     else window.localStorage.removeItem(REMEMBER_KEY)
+  }
+
+  /**
+   * "Forgot password?" — sends a recovery link to whatever identifier is in
+   * the field (email ID or registered mobile). The answer is deliberately the
+   * same whether or not an account exists, so this cannot be used to find out
+   * who is a member.
+   */
+  async function onForgotPassword() {
+    setFormError(null)
+    setInfo(null)
+
+    if (!isSupabaseConfigured) {
+      setFormError(t('login.error.env'))
+      return
+    }
+
+    if (!parseIdentifier(identifier)) {
+      setFieldErrors({ identifier: t('login.error.identifier') })
+      setInfo(t('login.forgot.hint'))
+      return
+    }
+
+    setFieldErrors({})
+    setForgotBusy(true)
+    try {
+      const result = await requestPasswordReset(identifier)
+      if (!result.ok) {
+        setFormError(
+          t(
+            result.error === 'rate_limited'
+              ? 'login.error.rateLimited'
+              : result.error === 'invalid'
+                ? 'login.error.invalid'
+                : 'login.error.env'
+          )
+        )
+        return
+      }
+      setInfo(t('login.forgot.sent'))
+    } catch {
+      setFormError(t('login.error.generic'))
+    } finally {
+      setForgotBusy(false)
+    }
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -137,6 +183,9 @@ export function LoginForm({ next }: { next?: string } = {}) {
 
       if (error || !data.user) {
         const message = (error?.message ?? '').toLowerCase()
+        // Supabase names the reason in error.code; say which one it is instead
+        // of one catch-all line, so a member knows what to actually do next.
+        const code = (error as { code?: string } | null)?.code ?? ''
         if (
           error?.name === 'AuthRetryableFetchError' ||
           message.includes('fetch') ||
@@ -144,6 +193,14 @@ export function LoginForm({ next }: { next?: string } = {}) {
           message.includes('failed to fetch')
         ) {
           setFormError('Unable to connect to the authentication server. Please check if your Supabase project is active and unpaused.')
+        } else if (code === 'email_not_confirmed' || message.includes('not confirmed')) {
+          setFormError(t('login.error.unconfirmed'))
+        } else if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
+          setFormError(t('login.error.credentials'))
+        } else if (code === 'over_request_rate_limit' || error?.status === 429) {
+          setFormError(t('login.error.rateLimited'))
+        } else if (code === 'user_banned') {
+          setFormError(t('login.error.banned'))
         } else {
           setFormError(t('login.error.generic'))
         }
@@ -250,7 +307,7 @@ export function LoginForm({ next }: { next?: string } = {}) {
               <Sparkles className="h-3.5 w-3.5" />
               {t('login.panel.kicker')}
             </p>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight">{t('login.panel.title')}</h1>
+            <h1 className="mt-6 font-display text-3xl font-bold leading-tight sm:text-4xl">{t('login.panel.title')}</h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-brand-100">{t('login.panel.body')}</p>
           </div>
 
@@ -374,10 +431,11 @@ export function LoginForm({ next }: { next?: string } = {}) {
                 </label>
                 <button
                   type="button"
-                  className="text-sm font-medium text-brand-700 hover:text-brand-800"
-                  onClick={() => setInfo(t('login.forgot.hint'))}
+                  disabled={forgotBusy}
+                  className="text-sm font-medium text-brand-700 transition-colors hover:text-brand-800 disabled:opacity-60"
+                  onClick={onForgotPassword}
                 >
-                  {t('login.forgot')}
+                  {forgotBusy ? t('login.forgot.sending') : t('login.forgot')}
                 </button>
               </div>
 

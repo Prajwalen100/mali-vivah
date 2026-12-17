@@ -104,8 +104,8 @@ export function BoostCard({
           res.status === 'already_active'
             ? 'Your boost is already running.'
             : days
-              ? `Boost activated — your profile appears first in search for the next ${days} days.`
-              : 'Boost activated — your profile appears first in search while it lasts.'
+              ? `Boost activated, your profile appears first in search for the next ${days} days.`
+              : 'Boost activated, your profile appears first in search while it lasts.'
         )
         router.refresh()
       }
@@ -199,7 +199,7 @@ export function BoostCard({
             attemptKey.current = null
             setBuying(false)
             setActive(true)
-            setMessage('Boost activated — your profile appears first in search while it lasts.')
+            setMessage('Boost activated, your profile appears first in search while it lasts.')
             router.refresh()
           } catch {
             setBuying(false)
@@ -230,7 +230,7 @@ export function BoostCard({
       <div className="p-6">
         <p className="text-sm text-stone-600">
           {active
-            ? 'Your boost is live — you appear first in Brides, Grooms and Search while it lasts.'
+            ? 'Your boost is live, you appear first in Brides, Grooms and Search while it lasts.'
             : durationDays
               ? `Rocket your profile to the very top of Brides, Grooms and Search for ${durationDays} days.`
               : 'Rocket your profile to the very top of Brides, Grooms and Search.'}
@@ -247,7 +247,7 @@ export function BoostCard({
               Boost my profile now
             </button>
             <p className="mt-1.5 text-[11px] text-stone-400">
-              Uses a boost included in your plan — free for you.
+              Uses a boost included in your plan, free for you.
             </p>
 
             {boostAddon && (
@@ -256,7 +256,7 @@ export function BoostCard({
                   Need an extra boost?
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-stone-600">
-                  Purchase a standalone {boostAddon.durationDays}-day boost anytime — even after
+                  Purchase a standalone {boostAddon.durationDays}-day boost anytime, even after
                   your included boosts are used.
                 </p>
                 <button
@@ -279,7 +279,7 @@ export function BoostCard({
         )}
         {!active && isPaid && status !== 'active' && (
           <p className="mt-3 text-xs text-stone-500">
-            Publish your profile first (finish the checklist above) — a boost is only useful once
+            Publish your profile first (finish the checklist above). A boost is only useful once
             you are visible.
           </p>
         )}

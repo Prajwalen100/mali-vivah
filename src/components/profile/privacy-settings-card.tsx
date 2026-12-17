@@ -150,7 +150,7 @@ export function PrivacySettingsCard({ initial }: { initial: PrivacyState }) {
 
       <p className="border-t border-stone-100 bg-stone-50 px-6 py-3 text-[11px] leading-relaxed text-stone-500">
         Privacy settings never change how contact works: phone, WhatsApp and email details are
-        revealed only after BOTH sides accept interest — and only to paid members.
+        revealed only after BOTH sides accept interest, and only to paid members.
       </p>
     </div>
   )

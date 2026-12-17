@@ -209,13 +209,13 @@ export function MomentsRail() {
             </button>
           </>
         )}
-        <div ref={railRef} className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:none]">
+        <div ref={railRef} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-0">
           {moments.map((m) => (
             <button
               key={m.id}
               type="button"
               onClick={() => setViewer(m)}
-              className="group relative w-40 shrink-0 snap-start overflow-hidden rounded-2xl bg-stone-900 ring-1 ring-stone-200"
+              className="group relative w-[8.5rem] shrink-0 snap-start overflow-hidden rounded-2xl bg-stone-900 ring-1 ring-stone-200 sm:w-40"
             >
               {m.media_type === 'video' ? (
                 <video
@@ -223,14 +223,14 @@ export function MomentsRail() {
                   muted
                   playsInline
                   preload="metadata"
-                  className="h-56 w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
+                  className="h-48 w-full object-cover opacity-90 transition-opacity group-hover:opacity-100 sm:h-56"
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={photoUrl(m.storage_path) ?? ''}
                   alt={m.caption ?? 'Moment'}
-                  className="h-56 w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
+                  className="h-48 w-full object-cover opacity-90 transition-opacity group-hover:opacity-100 sm:h-56"
                 />
               )}
               {m.media_type === 'video' && (
@@ -265,17 +265,17 @@ export function MomentsRail() {
             resetReportState()
           }}
         >
-          <div className="relative max-h-[88vh] w-full max-w-md overflow-hidden rounded-2xl bg-white" onClick={(e) => e.stopPropagation()}>
+          <div className="relative max-h-[88dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl bg-white" onClick={(e) => e.stopPropagation()}>
             {viewer.media_type === 'video' ? (
               <video
                 src={photoUrl(viewer.storage_path) ?? ''}
                 controls
                 playsInline
-                className="max-h-[68vh] w-full bg-black object-contain"
+                className="max-h-[60dvh] w-full bg-black object-contain"
               />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoUrl(viewer.storage_path) ?? ''} alt={viewer.caption ?? 'Moment'} className="max-h-[68vh] w-full object-cover" />
+              <img src={photoUrl(viewer.storage_path) ?? ''} alt={viewer.caption ?? 'Moment'} className="max-h-[60dvh] w-full object-contain" />
             )}
             <button
               type="button"
@@ -348,8 +348,8 @@ export function MomentsRail() {
                   {reportDone ? (
                     <p className="text-xs font-semibold text-emerald-800">
                       {reportDone === 'duplicate'
-                        ? 'You already reported this moment — our team has it in queue.'
-                        : 'Thank you — our team will review this moment.'}
+                        ? 'You already reported this moment, our team has it in queue.'
+                        : 'Thank you, our team will review this moment.'}
                     </p>
                   ) : (
                     <>
@@ -397,7 +397,7 @@ export function MomentsRail() {
                       </div>
                       {reportError && <p className="mt-2 text-xs font-semibold text-brand-700">{reportError}</p>}
                       <p className="mt-2 text-[10px] leading-relaxed text-stone-400">
-                        Reports are confidential — the member will not be told who reported the moment.
+                        Reports are confidential, the member will not be told who reported the moment.
                       </p>
                     </>
                   )}

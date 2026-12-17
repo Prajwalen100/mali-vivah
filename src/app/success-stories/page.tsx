@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from '@/lib/env'
 import { photoUrl } from '@/lib/profile/photos'
 import { getSuccessStoryCta } from '@/lib/success-stories/routing'
 import type { SuccessStoryRow } from '@/lib/supabase/database.types'
+import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = {
   title: 'Success Stories',
@@ -19,6 +20,8 @@ export const dynamic = 'force-dynamic'
  * says so honestly; we never invent couples.
  */
 export default async function SuccessStoriesPage() {
+  const { t, locale } = getT()
+  const dateLocale = locale === 'mr' ? 'mr-IN' : 'en-IN'
   let stories: SuccessStoryRow[] = []
   const supabase = isSupabaseConfigured ? createClient() : null
   const {
@@ -42,14 +45,13 @@ export default async function SuccessStoriesPage() {
       <div className="container-page py-12 sm:py-16">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
-            Real journeys
+            {t('stories.kicker')}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-maroon sm:text-5xl">
-            Success Stories
+          <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-5xl">
+            {t('stories.title')}
           </h1>
           <p className="mt-4 text-sm text-stone-600 sm:text-base">
-            Couples from the Mali Samaj who found each other through Mali Vivah — shared with
-            their permission.
+            {t('stories.subtitle')}
           </p>
         </div>
 
@@ -57,16 +59,14 @@ export default async function SuccessStoriesPage() {
           <div className="mx-auto mt-12 max-w-2xl rounded-[26px] border border-stone-200 bg-white/80 px-8 py-12 text-center shadow-card-float">
             <Heart className="mx-auto h-9 w-9 text-gold-500" />
             <h2 className="mt-4 font-display text-2xl font-bold text-maroon">
-              The first story is still being written
+              {t('stories.empty.title')}
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-stone-600">
-              We publish real stories only, with the couple&apos;s blessing — never marketing
-              fluff. When the first Mali Vivah couple is ready to share, you will read it here.
-              Maybe it will be yours.
+              {t('stories.empty.body')}
             </p>
             <Link href={cta.href} className="btn-primary mt-6 inline-flex items-center gap-2">
               <Heart className="h-4 w-4 fill-current" />
-              Begin Story
+              {t('stories.cta.begin')}
             </Link>
           </div>
         ) : (
@@ -90,7 +90,7 @@ export default async function SuccessStoriesPage() {
                     <div className="flex items-start justify-between gap-2">
                       <h2 className="font-display text-xl font-bold text-maroon">{s.couple_names}</h2>
                       {s.rating && (
-                        <div className="flex items-center gap-0.5 text-amber-500" title={`${s.rating} of 5 stars`}>
+                        <div className="flex items-center gap-0.5 text-amber-500" title={`${s.rating} / 5`}>
                           {Array.from({ length: 5 }).map((_, i) => (
                             <Star
                               key={i}
@@ -105,8 +105,8 @@ export default async function SuccessStoriesPage() {
                       <Quote className="h-3.5 w-3.5 text-brand-300" />
                       {s.wedding_date && (
                         <>
-                          Married{' '}
-                          {new Date(s.wedding_date).toLocaleDateString('en-IN', {
+                          {t('stories.married')}{' '}
+                          {new Date(s.wedding_date).toLocaleDateString(dateLocale, {
                             month: 'long',
                             year: 'numeric',
                           })}{' '}
@@ -114,7 +114,11 @@ export default async function SuccessStoriesPage() {
                         </>
                       )}
                       <CalendarDays className="h-3 w-3" />
-                      shared {new Date(s.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}
+                      {t('stories.shared')}{' '}
+                      {new Date(s.created_at).toLocaleDateString(dateLocale, {
+                        month: 'short',
+                        year: 'numeric',
+                      })}
                     </p>
                     <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-stone-600 [display:-webkit-box] [-webkit-line-clamp:6] [-webkit-box-orient:vertical] overflow-hidden">
                       {s.story}
@@ -132,14 +136,14 @@ export default async function SuccessStoriesPage() {
             <div className="mx-auto mt-14 max-w-2xl rounded-[26px] border border-gold-300/60 bg-white/90 px-8 py-10 text-center shadow-card-float">
               <Heart className="mx-auto h-8 w-8 fill-brand-100 text-brand-600" />
               <h2 className="mt-3 font-display text-2xl font-bold text-maroon">
-                Did you find your life partner on Mali Vivah?
+                {t('stories.found.title')}
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-stone-600">
-                Your journey may inspire another family to take the first step.
+                {t('stories.found.body')}
               </p>
               <Link href={cta.href} className="btn-primary mt-5 inline-flex items-center gap-2">
                 <Heart className="h-4 w-4 fill-current" />
-                Begin Story
+                {t('stories.cta.begin')}
               </Link>
             </div>
           </>

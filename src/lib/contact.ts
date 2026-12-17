@@ -1,12 +1,19 @@
 /**
  * Single source of truth for public contact channels.
- * Customer support phone and WhatsApp: +91 96072 74398
+ *
+ * Business contact only: no personal mobile number is published anywhere on
+ * the site. Support runs through the official email address and the official
+ * social profiles below.
  */
-export const SUPPORT_EMAIL = 'hello@mali-vivah.com'
-export const SUPPORT_PHONE_DISPLAY = '+91 96072 74398'
-export const SUPPORT_PHONE_CALL = '+919607274398'
-export const SUPPORT_WHATSAPP_NUMBER = '919607274398'
+export const SUPPORT_EMAIL = 'Inquiry@malivivah.com'
 
-export function whatsappLink(prefill: string): string {
-  return `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}?text=${encodeURIComponent(prefill)}`
+/** Official Mali Vivah social profiles (shown in the footer). */
+export const SOCIAL_LINKS = {
+  instagram:
+    'https://www.instagram.com/mali.vivah?vrfl=MWVueXhwZmUxbWVhOA%3D%3D&utm_source=qr',
+  facebook: 'https://www.facebook.com/share/1NH4wmzhGW/?mibextid=wwXIfr',
+} as const
+
+export function supportMailto(subject: string): string {
+  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`
 }

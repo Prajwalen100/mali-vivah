@@ -228,7 +228,7 @@ function ClaimTable({ rows, showSlot }: { rows: ClaimWithMember[]; showSlot: boo
   }
   const now = new Date().toISOString()
   return (
-    <div className="mt-4 overflow-x-auto">
+    <div className="mt-4 -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead>
           <tr className="border-b border-stone-200 text-xs uppercase tracking-wide text-stone-400">

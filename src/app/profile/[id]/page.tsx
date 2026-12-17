@@ -27,10 +27,13 @@ import { ProfileActions } from '@/components/profile/profile-actions'
 import { MessageButton, type MessageButtonState } from '@/components/chat/message-button'
 import type { PublicProfileCard } from '@/lib/supabase/database.types'
 
+import { getT } from '@/lib/i18n/server'
+
 export const metadata: Metadata = { title: 'Profile' }
 export const dynamic = 'force-dynamic'
 
 export default async function PublicProfilePage({ params }: { params: { id: string } }) {
+  const { t } = getT()
   if (!isSupabaseConfigured) redirect('/login')
   const supabase = createClient()
   const {
@@ -93,43 +96,43 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
           href={backHref}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-maroon hover:text-maroon-dark"
         >
-          <ArrowLeft className="h-4 w-4" /> Back to browse
+          <ArrowLeft className="h-4 w-4" /> {t('pub.back')}
         </Link>
 
         {/* gating banner */}
         {!canSeeDetails && (
           <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-gold-400/50 bg-gold-100/50 px-5 py-4 text-sm text-maroon-deep sm:flex-row sm:items-center">
             <span className="inline-flex items-center gap-2 font-bold">
-              <Lock className="h-4 w-4" /> Free preview
+              <Lock className="h-4 w-4" /> {t('pub.freePreview')}
             </span>
             <span className="text-maroon/80">
-              Only the photo and occupation are visible.{' '}
-              {user ? 'Purchase any package to unlock every detail.' : 'Register to explore more matches.'}
+              {t('pub.onlyPhoto')}{' '}
+              {user ? t('pub.purchaseAny') : t('pub.registerToExplore')}
             </span>
             <Link
               href={user ? '/packages' : '/register'}
               className="inline-flex items-center gap-1.5 rounded-full bg-maroon px-5 py-2 text-xs font-bold text-white hover:bg-maroon-dark sm:ml-auto"
             >
-              {user ? 'View packages' : 'Register free'}
+              {user ? t('views.viewPackages') : t('about.cta.register')}
             </Link>
           </div>
         )}
         {canSeeDetails && !canSeePhone && (
           <div className="mt-6 flex flex-col items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-4 text-sm text-brand-900 sm:flex-row sm:items-center">
             <span className="inline-flex items-center gap-2 font-bold">
-              <Phone className="h-4 w-4" /> Phone number locked
+              <Phone className="h-4 w-4" /> {t('pub.phoneLocked')}
             </span>
             <span>
               {mutual
-                ? 'Mutual interest confirmed — the phone number will appear below.'
-                : 'The phone number is revealed only after both sides express interest in each other.'}
+                ? t('pub.mutualConfirmed')
+                : t('pub.phoneRule')}
             </span>
           </div>
         )}
         {canSeePhone && (
           <div className="mt-6 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-900">
             <Heart className="h-4 w-4 fill-current" />
-            It&apos;s a mutual match — contact details are now visible below.
+            {t('pub.mutualMatch')}
           </div>
         )}
 
@@ -170,7 +173,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
             {canSeeDetails && profile.family_photo && (
               <div className="mt-4">
                 <p className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">
-                  <Users className="h-3.5 w-3.5" /> Family photo
+                  <Users className="h-3.5 w-3.5" /> {t('pub.family')} photo
                 </p>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -244,41 +247,41 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
               <dl className="mt-6 space-y-3 text-sm">
                 <Item
                   icon={MapPin}
-                  label="Location"
+                  label={t('profile.city')}
                   value={[profile.city, profile.state, profile.country].filter(Boolean).join(', ') || '—'}
                 />
                 {profile.native_place && (
-                  <Item icon={MapPin} label="Native place" value={profile.native_place} />
+                  <Item icon={MapPin} label={t('profile.nativePlace')} value={profile.native_place} />
                 )}
-                <Item icon={GraduationCap} label="Education" value={profile.education ?? '—'} />
+                <Item icon={GraduationCap} label={t('profile.education')} value={profile.education ?? '—'} />
                 {profile.education_details && (
-                  <Item icon={GraduationCap} label="Details" value={profile.education_details} />
+                  <Item icon={GraduationCap} label={t('profile.educationDetails')} value={profile.education_details} />
                 )}
-                <Item icon={Briefcase} label="Occupation" value={profile.occupation ?? '—'} />
-                {profile.company && <Item icon={Briefcase} label="Company" value={profile.company} />}
+                <Item icon={Briefcase} label={t('profile.occupation')} value={profile.occupation ?? '—'} />
+                {profile.company && <Item icon={Briefcase} label={t('profile.company')} value={profile.company} />}
                 {profile.business_name && (
-                  <Item icon={Briefcase} label="Business Name" value={profile.business_name} />
+                  <Item icon={Briefcase} label={t('profile.businessName')} value={profile.business_name} />
                 )}
                 {profile.annual_income && (
-                  <Item icon={Briefcase} label="Annual income" value={profile.annual_income} />
+                  <Item icon={Briefcase} label={t('profile.annualIncome')} value={profile.annual_income} />
                 )}
-                <Item icon={Briefcase} label="Smoking" value={label(profile.smoking ?? 'never')} />
-                <Item icon={Briefcase} label="Drinking" value={label(profile.drinking ?? 'never')} />
-                <Item icon={Heart} label="Marital status" value={label(profile.marital_status ?? 'never_married')} />
-                <Item icon={UserIcon} label="Diet" value={label(profile.diet ?? 'vegetarian')} />
-                {profile.community && <Item icon={Users} label="Community" value={profile.community} />}
-                {profile.sub_community && <Item icon={Users} label="Sub-community" value={profile.sub_community} />}
-                <Item icon={UserIcon} label="Mother tongue" value={profile.mother_tongue ?? 'Marathi'} />
-                {profile.gotra && <Item icon={UserIcon} label="Gotra" value={profile.gotra} />}
+                <Item icon={Briefcase} label={t('profile.smoking')} value={label(profile.smoking ?? 'never')} />
+                <Item icon={Briefcase} label={t('profile.drinking')} value={label(profile.drinking ?? 'never')} />
+                <Item icon={Heart} label={t('profile.maritalStatus')} value={label(profile.marital_status ?? 'never_married')} />
+                <Item icon={UserIcon} label={t('profile.diet')} value={label(profile.diet ?? 'vegetarian')} />
+                {profile.community && <Item icon={Users} label={t('profile.community')} value={profile.community} />}
+                {profile.sub_community && <Item icon={Users} label={t('profile.subCommunity')} value={profile.sub_community} />}
+                <Item icon={UserIcon} label={t('profile.motherTongue')} value={profile.mother_tongue ?? 'Marathi'} />
+                {profile.gotra && <Item icon={UserIcon} label={t('profile.gotra')} value={profile.gotra} />}
               </dl>
             ) : (
               <dl className="mt-6 space-y-3 text-sm">
                 {/* Occupation — the ONE detail a free viewer may see. */}
                 <Item icon={Briefcase} label="Occupation" value={profile.occupation ?? '—'} />
-                <LockedItem icon={MapPin} label="Location" fake="Pune, Maharashtra" />
-                <LockedItem icon={GraduationCap} label="Education" fake="B.E. Computer" />
-                <LockedItem icon={Heart} label="Marital status" fake="Never Married" />
-                <LockedItem icon={UserIcon} label="Diet" fake="Vegetarian" />
+                <LockedItem icon={MapPin} label={t('profile.city')} fake="Pune, Maharashtra" />
+                <LockedItem icon={GraduationCap} label={t('profile.education')} fake="B.E. Computer" />
+                <LockedItem icon={Heart} label={t('profile.maritalStatus')} fake="Never Married" />
+                <LockedItem icon={UserIcon} label={t('profile.diet')} fake="Vegetarian" />
               </dl>
             )}
 
@@ -287,7 +290,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
               profile.hobbies.length > 0 && (
                 <div className="mt-5">
                   <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-                    Hobbies
+                    {t('profile.hobbies')}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {profile.hobbies.map((h) => (
@@ -304,7 +307,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
             ) : (
               <div className="mt-5">
                 <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
-                  Hobbies
+                  {t('profile.hobbies')}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2" aria-hidden>
                   {['Reading', 'Music', 'Travel'].map((h) => (
@@ -333,11 +336,11 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
                     <Users className="h-3.5 w-3.5" /> Family
                   </p>
                   <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-2">
-                    {profile.father_occupation && <Row label="Father" value={profile.father_occupation} />}
-                    {profile.mother_occupation && <Row label="Mother" value={profile.mother_occupation} />}
-                    {profile.siblings && <Row label="Siblings" value={profile.siblings} />}
-                    {profile.family_type && <Row label="Family type" value={label(profile.family_type)} />}
-                    {profile.family_location && <Row label="Family lives in" value={profile.family_location} />}
+                    {profile.father_occupation && <Row label={t('pub.father')} value={profile.father_occupation} />}
+                    {profile.mother_occupation && <Row label={t('pub.mother')} value={profile.mother_occupation} />}
+                    {profile.siblings && <Row label={t('profile.family.siblings')} value={profile.siblings} />}
+                    {profile.family_type && <Row label={t('profile.family.type')} value={label(profile.family_type)} />}
+                    {profile.family_location && <Row label={t('pub.familyLivesIn')} value={profile.family_location} />}
                   </dl>
                   {profile.family_details && (
                     <p className="mt-2 whitespace-pre-line text-sm text-stone-600">{profile.family_details}</p>
@@ -348,7 +351,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
             {/* phone — paid + mutual only */}
             <div className="mt-6 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3.5">
               <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-stone-500">
-                <Phone className="h-3.5 w-3.5" /> Phone number
+                <Phone className="h-3.5 w-3.5" /> {t('pub.phoneNumber')}
               </p>
               {canSeePhone && phone ? (
                 <a
@@ -367,10 +370,10 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
               )}
               <p className="mt-1 text-xs text-stone-500">
                 {!isPaid
-                  ? 'Purchase any package, then express mutual interest to reveal the number.'
+                  ? t('pub.phone.needsPackage')
                   : !mutual
-                    ? 'Revealed only after both sides express interest in each other.'
-                    : 'Visible because interest is mutual.'}
+                    ? t('pub.phone.needsMutual')
+                    : t('pub.phone.visible')}
               </p>
 
               {/* Direct contact actions — ONLY after mutual acceptance.
@@ -382,7 +385,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
                     href={`tel:${phone.replace(/\D/g, '')}`}
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-maroon px-3 py-2.5 text-xs font-bold text-white hover:bg-maroon-dark"
                   >
-                    <Phone className="h-3.5 w-3.5" /> Call
+                    <Phone className="h-3.5 w-3.5" /> {t('pub.call')}
                   </a>
                   {profile.whatsapp_allowed === true ? (
                     <a
@@ -395,7 +398,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
                     </a>
                   ) : (
                     <span className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-semibold text-stone-400">
-                      <MessageCircle className="h-3.5 w-3.5" /> WhatsApp unavailable
+                      <MessageCircle className="h-3.5 w-3.5" /> {t('pub.whatsappUnavailable')}
                     </span>
                   )}
                   {profile.contact_email ? (
@@ -403,11 +406,11 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
                       href={`mailto:${profile.contact_email}`}
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-xs font-bold text-stone-700 hover:bg-stone-100"
                     >
-                      <Mail className="h-3.5 w-3.5" /> Email
+                      <Mail className="h-3.5 w-3.5" /> {t('contact.email.title')}
                     </a>
                   ) : (
                     <span className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-semibold text-stone-400">
-                      <Mail className="h-3.5 w-3.5" /> Email unavailable
+                      <Mail className="h-3.5 w-3.5" /> {t('pub.emailUnavailable')}
                     </span>
                   )}
                 </div>
@@ -420,7 +423,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
                 href={`/api/biodata/${profile.id}`}
                 className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-maroon px-4 py-3 text-sm font-bold text-white shadow-lg shadow-maroon/20 hover:bg-maroon-dark"
               >
-                <Download className="h-4 w-4" /> Download biodata (PDF)
+                <Download className="h-4 w-4" /> {t('pub.downloadBiodata')}
               </a>
             )}
 
@@ -428,9 +431,9 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
               {user ? (
                 profile.id === user.id ? (
                   <div className="rounded-2xl bg-brand-50 px-4 py-4 text-center">
-                    <p className="text-sm font-semibold text-maroon">This is your published profile.</p>
+                    <p className="text-sm font-semibold text-maroon">{t('pub.ownProfile')}</p>
                     <Link href="/profile/edit" className="btn-primary mt-3">
-                      Edit your profile
+                      {t('dash.editProfile')}
                     </Link>
                   </div>
                 ) : (
@@ -450,9 +453,9 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
                 )
               ) : (
                 <div className="rounded-2xl bg-brand-50 px-4 py-4 text-center">
-                  <p className="text-sm font-semibold text-maroon">Want to connect with this profile?</p>
+                  <p className="text-sm font-semibold text-maroon">{t('pub.wantToConnect')}</p>
                   <Link href="/register" className="btn-primary mt-3">
-                    Register free
+                    {t('about.cta.register')}
                   </Link>
                 </div>
               )}
@@ -463,7 +466,7 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
         {canSeeDetails ? (
           profile.about_me && (
             <div className="card mx-auto mt-8 max-w-3xl p-6 sm:p-8">
-              <h2 className="font-display text-xl font-bold text-maroon">About</h2>
+              <h2 className="font-display text-xl font-bold text-maroon">{t('pub.about')}</h2>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-stone-600">
                 {profile.about_me}
               </p>

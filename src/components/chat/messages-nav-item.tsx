@@ -101,7 +101,7 @@ export function MessagesNavItem({
       href="/messages"
       aria-label={unread > 0 ? `${t('nav.messages')} (${unread} ${t('chat.unread')})` : t('nav.messages')}
       className={[
-        'relative inline-flex items-center gap-1.5 py-2 text-[13.5px] font-medium transition-colors',
+        'relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap py-2 text-[13.5px] font-medium transition-colors',
         active ? 'text-maroon' : 'text-stone-800 hover:text-maroon',
       ].join(' ')}
     >

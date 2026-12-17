@@ -95,7 +95,7 @@ export function MessagesHeading() {
       <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
         {t('chat.kicker')}
       </p>
-      <h1 className="mt-3 font-display text-4xl font-bold text-maroon">{t('chat.title')}</h1>
+      <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-4xl">{t('chat.title')}</h1>
       <p className="mt-3 text-sm text-stone-600">{t('chat.subtitle')}</p>
     </div>
   )

@@ -65,7 +65,7 @@ export function PlatinumLaunchCard({
               ended.
             </p>
             <p className="mt-1">
-              It was a one-time promotional grant, so it cannot be renewed for free — but your
+              It was a one-time promotional grant, so it cannot be renewed for free, but your
               profile is ready. Choose any package to go live again.
             </p>
             <Link
@@ -86,8 +86,8 @@ export function PlatinumLaunchCard({
       ? `🎉 You're one of the first 100 members! (Slot #${state.slot_number})`
       : '🎉 Platinum Launch Offer active'
   const body = isDemo
-    ? 'Every Platinum capability is unlocked for 24 hours — no payment, no card. When the demo ends your profile hides again unless you pick a package.'
-    : "You've received 30 days of Platinum access free. No payment, no card — your profile is live with full Platinum capabilities."
+    ? 'Every Platinum capability is unlocked for 24 hours, no payment, no card. When the demo ends your profile hides again unless you pick a package.'
+    : "You've received 30 days of Platinum access free. No payment, no card. Your profile is live with full Platinum capabilities."
 
   return (
     <div
@@ -126,7 +126,7 @@ export function PlatinumLaunchCard({
           </dl>
           <p className="mt-3 flex items-center gap-1.5 text-[11px] text-white/60">
             <Gift className="h-3.5 w-3.5" aria-hidden />
-            Promotional grant — you were not charged and no payment was created.
+            Promotional grant: you were not charged and no payment was created.
           </p>
         </div>
       </div>

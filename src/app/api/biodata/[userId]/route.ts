@@ -101,7 +101,7 @@ export async function GET(_req: Request, { params }: { params: { userId: string 
 
   // ----- build the PDF -----
   const pdf = await PDFDocument.create()
-  pdf.setTitle(`${person.full_name} — Biodata | Mali Vivah`)
+  pdf.setTitle(`${person.full_name} Biodata | Mali Vivah`)
   const font = await pdf.embedFont(StandardFonts.Helvetica)
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold)
 

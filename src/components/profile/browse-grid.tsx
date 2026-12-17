@@ -49,7 +49,7 @@ export function BrowseGrid({
           <SearchX className="mx-auto h-12 w-12 text-stone-300" />
           <h2 className="mt-4 font-display text-xl font-bold text-maroon">No matches yet</h2>
           <p className="mt-2 text-sm text-stone-600">
-            Try widening your filters, or come back soon — new verified profiles are added
+            Try widening your filters, or come back soon. New verified profiles are added
             regularly.
           </p>
           <Link href={clearHref} className="btn-secondary mt-6">

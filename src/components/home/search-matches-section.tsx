@@ -38,13 +38,13 @@ export function SearchMatchesSection() {
         </p>
       </div>
 
-      <div className="container-page relative py-20 sm:py-24">
+      <div className="container-page relative py-16 sm:py-20">
         {/* heading */}
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
             {t('home.search.kicker')}
           </p>
-          <h2 className="mt-4 font-display text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+          <h2 className="mt-4 font-display text-[clamp(1.75rem,8vw,2.25rem)] font-bold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl">
             <span className="text-maroon-deep">{t('home.search.titleA')}</span>{' '}
             <span className="text-gold-600">{t('home.search.titleB')}</span>
           </h2>
@@ -54,12 +54,12 @@ export function SearchMatchesSection() {
         <form
           action="/search"
           method="get"
-          className="relative mt-12 overflow-visible rounded-[28px] bg-maroon-deep px-6 py-8 shadow-2xl shadow-maroon/30 sm:px-9 sm:py-9 lg:px-11"
+          className="relative mt-9 overflow-visible rounded-[22px] bg-maroon-deep px-4 py-7 shadow-2xl shadow-maroon/30 sm:mt-12 sm:rounded-[28px] sm:px-9 sm:py-9 lg:px-11"
         >
           {/* subtle gold shimmer lines */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[28px] overflow-hidden opacity-40"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px] opacity-40 sm:rounded-[28px]"
             style={{
               backgroundImage:
                 'radial-gradient(circle at 8% 0%, rgba(212,160,50,0.25) 0, transparent 30%), radial-gradient(circle at 96% 100%, rgba(212,160,50,0.18) 0, transparent 26%)',
@@ -85,9 +85,9 @@ export function SearchMatchesSection() {
               {/* Looking for */}
               <div>
                 <span className="label-white">{t('home.search.lookingFor')}</span>
-                <div className="mt-2.5 flex gap-2">
+                <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex">
                   {(['bride', 'groom'] as const).map((value) => (
-                    <label key={value} className="cursor-pointer">
+                    <label key={value} className="block w-full cursor-pointer sm:w-auto">
                       <input
                         type="radio"
                         name="lookingFor"
@@ -95,7 +95,7 @@ export function SearchMatchesSection() {
                         defaultChecked={value === 'bride'}
                         className="peer sr-only"
                       />
-                      <span className="inline-flex items-center justify-center rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-maroon-deep peer-hover:bg-white/10 peer-checked:hover:bg-white">
+                      <span className="flex w-full items-center justify-center rounded-full border border-white/35 px-5 py-2.5 text-sm font-semibold text-white transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-maroon-deep peer-hover:bg-white/10 peer-checked:hover:bg-white">
                         {t(value === 'bride' ? 'home.search.bride' : 'home.search.groom')}
                       </span>
                     </label>
@@ -127,9 +127,9 @@ export function SearchMatchesSection() {
                     }}
                   />
                   {/* Quick preset badges */}
-                  <div className="mt-3 flex items-center justify-between text-[11px] font-medium text-white/60">
-                    <span>18 Yrs</span>
-                    <div className="flex gap-1.5">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-y-2 text-[11px] font-medium text-white/60">
+                    <span className="hidden xs:inline">18 Yrs</span>
+                    <div className="flex flex-1 flex-wrap justify-center gap-1.5">
                       {[
                         { label: '21-26', from: 21, to: 26 },
                         { label: '25-30', from: 25, to: 30 },
@@ -142,7 +142,7 @@ export function SearchMatchesSection() {
                             setAgeFrom(preset.from)
                             setAgeTo(preset.to)
                           }}
-                          className={`rounded-full px-2 py-0.5 transition-colors ${
+                          className={`rounded-full px-2.5 py-1 transition-colors ${
                             ageFrom === preset.from && ageTo === preset.to
                               ? 'bg-gold-400 font-bold text-maroon-deep'
                               : 'bg-white/10 text-white/80 hover:bg-white/20'
@@ -152,7 +152,7 @@ export function SearchMatchesSection() {
                         </button>
                       ))}
                     </div>
-                    <span>60 Yrs</span>
+                    <span className="hidden xs:inline">60 Yrs</span>
                   </div>
                 </div>
               </div>
@@ -188,7 +188,7 @@ export function SearchMatchesSection() {
         </form>
 
         {/* trust chips */}
-        <ul className="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
+        <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3.5 sm:mt-9 sm:gap-x-8 sm:gap-y-4">
           {CHIPS.map(({ Icon, key }) => (
             <li key={key} className="flex items-center gap-2.5">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-white shadow-sm ring-1 ring-stone-200/70">

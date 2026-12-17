@@ -12,11 +12,13 @@ import { mutualFromStatuses } from '@/lib/profile/visibility'
 import { InterestActions } from '@/components/profile/interest-actions'
 import { MessageButton, type MessageButtonState } from '@/components/chat/message-button'
 import type { Interest, InterestStatus } from '@/lib/supabase/database.types'
+import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = { title: 'Interests' }
 export const dynamic = 'force-dynamic'
 
 export default async function InterestsPage() {
+  const { t, locale } = getT()
   if (!isSupabaseConfigured) redirect('/login')
   const supabase = createClient()
   const {
@@ -97,18 +99,18 @@ export default async function InterestsPage() {
       <div className="container-page py-10 sm:py-14">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
-            Express Interest
+            {t('interests.kicker')}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-maroon">Interests</h1>
+          <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-4xl">{t('interests.title')}</h1>
           <p className="mt-3 text-sm text-stone-600">
-            Families who expressed interest in your profile, and interests you have sent.
+            {t('interests.subtitle')}
             {!isPaid && (
               <>
                 {' '}
                 <Link href="/packages" className="font-semibold text-maroon underline underline-offset-2">
-                  Purchase a package
+                  {t('interests.purchase')}
                 </Link>{' '}
-                to see full names and reveal phone numbers on mutual matches.
+                {t('interests.purchaseAfter')}
               </>
             )}
           </p>
@@ -118,10 +120,10 @@ export default async function InterestsPage() {
           {/* received */}
           <section>
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-maroon">
-              <Inbox className="h-5 w-5 text-gold-600" /> Received ({received.length})
+              <Inbox className="h-5 w-5 text-gold-600" /> {t('interests.received')} ({received.length})
             </h2>
             {received.length === 0 ? (
-              <Empty text="No interests received yet. Once you publish your profile, interested families will appear here." />
+              <Empty text={t('interests.received.empty')} />
             ) : (
               <ul className="mt-4 space-y-3">
                 {received.map((i) => {
@@ -135,18 +137,18 @@ export default async function InterestsPage() {
                           {displayName(i.sender_id)}
                           {mutual && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                              <Heart className="h-3 w-3 fill-current" /> Mutual
+                              <Heart className="h-3 w-3 fill-current" /> {t('interests.mutual')}
                             </span>
                           )}
                           <span className="text-xs font-normal text-stone-500">
-                            {formatDate(i.created_at)}
+                            {formatDate(i.created_at, locale)}
                           </span>
                         </p>
                         {i.message ? (
                           <p className="mt-1 text-sm text-stone-600">“{i.message}”</p>
                         ) : (
                           <p className="mt-1 text-sm text-stone-500">
-                            expressed interest in your profile.
+                            {t('interests.expressed')}
                           </p>
                         )}
                         <PhoneLine phone={phone} mutual={mutual} isPaid={isPaid} />
@@ -154,7 +156,7 @@ export default async function InterestsPage() {
                           href={`/profile/${i.sender_id}`}
                           className="mt-1.5 inline-block text-xs font-bold text-maroon underline underline-offset-2"
                         >
-                          View profile
+                          {t('card.viewProfile')}
                         </Link>
                       </div>
                       <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
@@ -175,10 +177,10 @@ export default async function InterestsPage() {
           {/* sent */}
           <section>
             <h2 className="flex items-center gap-2 font-display text-xl font-bold text-maroon">
-              <Send className="h-5 w-5 text-gold-600" /> Sent ({sent.length})
+              <Send className="h-5 w-5 text-gold-600" /> {t('interests.sent')} ({sent.length})
             </h2>
             {sent.length === 0 ? (
-              <Empty text="You haven't sent any interests yet. Browse profiles and take the first step." />
+              <Empty text={t('interests.sent.empty')} />
             ) : (
               <ul className="mt-4 space-y-3">
                 {sent.map((i) => {
@@ -195,11 +197,11 @@ export default async function InterestsPage() {
                           {displayName(i.receiver_id)}
                           {mutual && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                              <Heart className="h-3 w-3 fill-current" /> Mutual
+                              <Heart className="h-3 w-3 fill-current" /> {t('interests.mutual')}
                             </span>
                           )}
                         </p>
-                        <p className="mt-0.5 text-xs text-stone-500">{formatDate(i.created_at)}</p>
+                        <p className="mt-0.5 text-xs text-stone-500">{formatDate(i.created_at, locale)}</p>
                         <PhoneLine phone={phone} mutual={mutual} isPaid={isPaid} />
                       </div>
                       <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
@@ -208,7 +210,7 @@ export default async function InterestsPage() {
                             href={`/profile/${i.receiver_id}`}
                             className="rounded-full border-[1.5px] border-brand-300/80 bg-brand-50 px-4 py-1.5 text-xs font-bold text-brand-800 hover:border-brand-600 hover:bg-brand-600 hover:text-white"
                           >
-                            View
+                            {t('interests.view')}
                           </Link>
                           <StatusPill status={i.status} mutual={mutual} />
                         </div>
@@ -231,6 +233,7 @@ export default async function InterestsPage() {
 }
 
 function PhoneLine({ phone, mutual, isPaid }: { phone: string | null; mutual: boolean; isPaid: boolean }) {
+  const { t } = getT()
   if (phone) {
     return (
       <p className="mt-1.5 flex items-center gap-1.5 text-sm font-semibold text-emerald-800">
@@ -247,10 +250,10 @@ function PhoneLine({ phone, mutual, isPaid }: { phone: string | null; mutual: bo
       </span>
       <span>
         {!isPaid
-          ? '· needs a package'
+          ? `· ${t('interests.phone.needsPackage')}`
           : !mutual
-            ? '· revealed on mutual interest'
-            : '· not shared yet'}
+            ? `· ${t('interests.phone.onMutual')}`
+            : `· ${t('interests.phone.notShared')}`}
       </span>
     </p>
   )
@@ -282,10 +285,11 @@ function Avatar({ name, photo }: { name?: string; photo?: string }) {
 }
 
 function StatusPill({ status, mutual }: { status: Interest['status']; mutual?: boolean }) {
+  const { t } = getT()
   if (mutual && status !== 'declined' && status !== 'withdrawn') {
     return (
       <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-        mutual
+        {t('interests.status.mutual')}
       </span>
     )
   }
@@ -295,9 +299,17 @@ function StatusPill({ status, mutual }: { status: Interest['status']; mutual?: b
     declined: 'bg-stone-100 text-stone-600',
     withdrawn: 'bg-stone-100 text-stone-600',
   }
-  return <span className={`rounded-full px-3 py-1 text-xs font-semibold ${map[status]}`}>{status}</span>
+  return (
+    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${map[status]}`}>
+      {t(`interests.status.${status}`)}
+    </span>
+  )
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+function formatDate(iso: string, locale: string): string {
+  return new Date(iso).toLocaleDateString(locale === 'mr' ? 'mr-IN' : 'en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
 }

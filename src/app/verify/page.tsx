@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Loader2, MailWarning, ShieldCheck } from 'lucide-react'
 import { isSupabaseConfigured } from '@/lib/env'
+import { useI18n } from '@/lib/i18n/provider'
 
 /**
  * Landing spot for the email-confirmation link.
@@ -21,6 +22,7 @@ import { isSupabaseConfigured } from '@/lib/env'
  * URL — the registration tab's auto-continue still saves the flow then.
  */
 export default function VerifyLandingPage() {
+  const { t } = useI18n()
   const router = useRouter()
   const [stalled, setStalled] = useState(false)
 
@@ -77,18 +79,17 @@ export default function VerifyLandingPage() {
                 <MailWarning className="h-7 w-7 text-gold-700" aria-hidden />
               </span>
               <h1 className="mt-5 font-display text-2xl font-bold text-stone-900">
-                We could not complete the sign-in
+                {t('verify.failed.title')}
               </h1>
               <p className="mt-3 text-sm leading-relaxed text-stone-600">
-                This confirmation link may have expired or already been used. Sign in with your
-                password — if your email is still unconfirmed, open a fresh link from your inbox.
+                {t('verify.failed.body')}
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <Link href="/login" className="btn-primary">
-                  Go to login
+                  {t('verify.goToLogin')}
                 </Link>
                 <Link href="/register" className="btn-secondary">
-                  Register again
+                  {t('verify.registerAgain')}
                 </Link>
               </div>
             </>
@@ -102,10 +103,10 @@ export default function VerifyLandingPage() {
                 )}
               </span>
               <h1 className="mt-5 font-display text-2xl font-bold text-stone-900">
-                Confirming your email…
+                {t('verify.confirming')}
               </h1>
               <p className="mt-3 text-sm text-stone-600">
-                One moment — we are taking you straight to your profile to finish setting it up.
+                {t('verify.oneMoment')}
               </p>
             </>
           )}

@@ -2,11 +2,7 @@ import 'server-only'
 
 import { createClient } from '@/lib/supabase/server'
 import { isSupabaseConfigured } from '@/lib/env'
-import {
-  SUPPORT_EMAIL,
-  SUPPORT_PHONE_DISPLAY,
-  SUPPORT_WHATSAPP_NUMBER,
-} from '@/lib/contact'
+import { SUPPORT_EMAIL } from '@/lib/contact'
 
 /**
  * Authoritative, admin-managed site configuration.
@@ -15,19 +11,22 @@ import {
  * (`whatsapp_config`, `site_content` — migrations 20260919020000), managed
  * from /admin/whatsapp and /admin/content. The static values in
  * `src/lib/contact.ts` remain ONLY as a safe fallback for environments where
- * the tables are empty or the RPCs are not installed yet — production
+ * the tables are empty or the RPCs are not installed yet; production
  * behaviour reads the database.
+ *
+ * No personal mobile number is published on the public site. `supportNumber`
+ * and `supportLink` exist only for the admin console, and are null until an
+ * admin configures an official business number.
  */
 
 export type WhatsAppConfig = {
   /** Join-the-community invite link (https://chat.whatsapp.com/…). Null until an admin sets one. */
   communityLink: string | null
-  /** Prebuilt support chat link (https://wa.me/…). */
-  supportLink: string
-  /** Digits only, with country code (e.g. 919876543210). */
-  supportNumber: string
+  /** Admin-only support chat link (https://wa.me/…). Null when unconfigured. */
+  supportLink: string | null
+  /** Admin-only: digits with country code (e.g. 919876543210). Null when unconfigured. */
+  supportNumber: string | null
   supportEmail: string
-  supportPhoneDisplay: string
   /** True when the values came from the database (false = static fallback). */
   fromDatabase: boolean
 }
@@ -35,10 +34,9 @@ export type WhatsAppConfig = {
 function staticWhatsAppConfig(): WhatsAppConfig {
   return {
     communityLink: null,
-    supportLink: `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}`,
-    supportNumber: SUPPORT_WHATSAPP_NUMBER,
+    supportLink: null,
+    supportNumber: null,
     supportEmail: SUPPORT_EMAIL,
-    supportPhoneDisplay: SUPPORT_PHONE_DISPLAY,
     fromDatabase: false,
   }
 }
@@ -62,7 +60,7 @@ export async function getWhatsAppConfig(): Promise<WhatsAppConfig> {
 
     const supportNumber = /^91\d{10}$/.test(cfg.support_number ?? '')
       ? cfg.support_number!
-      : SUPPORT_WHATSAPP_NUMBER
+      : null
 
     const communityLink =
       cfg.community_link && /^https:\/\/(chat\.whatsapp\.com|wa\.me)\/.+/.test(cfg.community_link)
@@ -74,10 +72,11 @@ export async function getWhatsAppConfig(): Promise<WhatsAppConfig> {
       supportLink:
         cfg.support_link && /^https:\/\/wa\.me\/\d+/.test(cfg.support_link)
           ? cfg.support_link
-          : `https://wa.me/${supportNumber}`,
+          : supportNumber
+            ? `https://wa.me/${supportNumber}`
+            : null,
       supportNumber,
       supportEmail: SUPPORT_EMAIL,
-      supportPhoneDisplay: SUPPORT_PHONE_DISPLAY,
       fromDatabase: true,
     }
   } catch {
@@ -85,8 +84,13 @@ export async function getWhatsAppConfig(): Promise<WhatsAppConfig> {
   }
 }
 
-/** Build a support wa.me link with a prefilled (encoded) message. */
-export function supportWhatsappLink(cfg: WhatsAppConfig, prefill?: string): string {
+/**
+ * Admin-only: build a support wa.me link with a prefilled (encoded) message.
+ * Returns null when no official support number is configured, so callers never
+ * render a dead link or expose a personal number.
+ */
+export function supportWhatsappLink(cfg: WhatsAppConfig, prefill?: string): string | null {
+  if (!cfg.supportNumber) return cfg.supportLink
   if (!prefill) return cfg.supportLink
   return `https://wa.me/${cfg.supportNumber}?text=${encodeURIComponent(prefill)}`
 }

@@ -8,6 +8,7 @@ import { BrowseGrid } from '@/components/profile/browse-grid'
 import { hasActiveSubscription } from '@/lib/profile/subscription'
 import { AGE_OPTIONS, cityOptions } from '@/lib/profile/profile-schema'
 import type { MatchCard as MatchCardType } from '@/lib/supabase/database.types'
+import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = {
   title: 'Brides',
@@ -26,6 +27,7 @@ type Params = {
  * Gender comes from the profile wizard (matrimony_profiles.gender).
  */
 export default async function BridesPage({ searchParams }: { searchParams?: Params }) {
+  const { t } = getT()
   if (!isSupabaseConfigured) redirect('/login')
   const supabase = createClient()
   const {
@@ -62,17 +64,17 @@ export default async function BridesPage({ searchParams }: { searchParams?: Para
       <div className="container-page py-10 sm:py-14">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
-            Browse profiles
+            {t('browse.kicker')}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-maroon sm:text-5xl">
-            Find a bride
+          <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-5xl">
+            {t('browse.bride.title')}
           </h1>
           <p className="mt-3 text-sm text-stone-600 sm:text-base">
-            Verified Mali Samaj bride profiles, contact details kept private.
+            {t('browse.bride.subtitle')}
           </p>
           {isGuest && (
             <p className="mt-3 text-sm font-semibold text-maroon">
-              Preview the 5 newest bride profiles — register to browse the full directory.
+              {t('browse.bride.preview')}
             </p>
           )}
         </div>
@@ -83,25 +85,36 @@ export default async function BridesPage({ searchParams }: { searchParams?: Para
           className="mx-auto mt-8 max-w-5xl rounded-[28px] bg-maroon-deep px-6 py-6 shadow-2xl shadow-maroon/30 sm:px-8"
         >
           <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-[0.8fr_0.8fr_1fr_auto] lg:items-end">
-            <Field label="Age from">
-              <Select name="ageFrom" options={AGE_OPTIONS.map(String)} defaultValue={searchParams?.ageFrom} />
+            <Field label={t('browse.ageFrom')}>
+              <Select
+                name="ageFrom"
+                options={AGE_OPTIONS.map(String)}
+                defaultValue={searchParams?.ageFrom}
+                anyLabel={t('browse.any')}
+              />
             </Field>
-            <Field label="Age to">
-              <Select name="ageTo" options={AGE_OPTIONS.map(String)} defaultValue={searchParams?.ageTo} />
+            <Field label={t('browse.ageTo')}>
+              <Select
+                name="ageTo"
+                options={AGE_OPTIONS.map(String)}
+                defaultValue={searchParams?.ageTo}
+                anyLabel={t('browse.any')}
+              />
             </Field>
-            <Field label="Location">
+            <Field label={t('browse.location')}>
               <Select
                 name="location"
                 options={[...cityOptions]}
                 defaultValue={searchParams?.location}
                 icon={<MapPin className="h-4 w-4 text-maroon/60" />}
+                anyLabel={t('browse.any')}
               />
             </Field>
             <button
               type="submit"
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-2.5 text-sm font-bold text-maroon-deep shadow-lg hover:bg-gold-300 sm:w-auto"
             >
-              <Search className="h-4 w-4" /> Search
+              <Search className="h-4 w-4" /> {t('browse.search')}
             </button>
           </div>
           <p className="mt-4 text-center text-xs text-white/70">
@@ -110,14 +123,14 @@ export default async function BridesPage({ searchParams }: { searchParams?: Para
               className="inline-flex items-center gap-1.5 font-semibold text-gold-300 hover:text-gold-200 hover:underline hover:underline-offset-2"
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              More filters — sub-community, education, occupation, diet &amp; more
+              {t('browse.moreFilters')}
             </Link>
           </p>
         </form>
 
         {error && (
           <p className="mt-10 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800">
-            Could not load profiles: {error.message}
+            {t('browse.loadError')} {error.message}
           </p>
         )}
 
@@ -148,11 +161,13 @@ function Select({
   options,
   defaultValue,
   icon,
+  anyLabel,
 }: {
   name: string
   options: string[]
   defaultValue?: string
   icon?: React.ReactNode
+  anyLabel: string
 }) {
   return (
     <div className="relative">
@@ -166,7 +181,7 @@ function Select({
         defaultValue={defaultValue ?? ''}
         className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-10 pr-9 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400"
       >
-        <option value="">Any</option>
+        <option value="">{anyLabel}</option>
         {options.map((o) => (
           <option key={o} value={o}>
             {o}

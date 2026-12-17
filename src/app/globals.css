@@ -13,12 +13,38 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Phones must not re-scale our type when the device is rotated. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   body {
     @apply bg-stone-50 text-stone-800 antialiased;
+    /* Long unbroken strings (emails, URLs, ids) wrap instead of widening the page. */
+    overflow-wrap: break-word;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white;
+  }
+  /* Anchor targets clear the sticky header. */
+  :target {
+    scroll-margin-top: 92px;
+  }
+  /* iOS Safari zooms the whole page when a focused control's text is under
+     16px, which leaves the layout shifted sideways. Keep controls at 16px on
+     phones; the design's smaller sizes still apply from sm: up. */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+  /* Taps shouldn't flash a grey box on Android Chrome. */
+  a,
+  button,
+  [role='button'],
+  label {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -67,5 +93,25 @@
   }
   .animate-float-soft-delayed {
     animation: float-soft 6s ease-in-out 1.2s infinite;
+  }
+
+  /* Horizontal rails: momentum scrolling on iOS, no visible scrollbar. */
+  .no-scrollbar {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float-soft,
+  .animate-float-soft-delayed {
+    animation: none;
   }
 }

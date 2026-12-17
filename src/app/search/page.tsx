@@ -5,6 +5,7 @@ import { CalendarDays, ChevronDown, Crown, MapPin, Search, SlidersHorizontal } f
 import { createClient } from '@/lib/supabase/server'
 import { isSupabaseConfigured } from '@/lib/env'
 import { BrowseGrid } from '@/components/profile/browse-grid'
+import { getT } from '@/lib/i18n/server'
 import { LifestyleFilters } from '@/components/search/lifestyle-filters'
 import { hasActiveSubscription } from '@/lib/profile/subscription'
 import {
@@ -50,6 +51,7 @@ type Params = {
 }
 
 export default async function SearchPage({ searchParams }: { searchParams?: Params }) {
+  const { t } = getT()
   if (!isSupabaseConfigured) redirect('/login')
   const supabase = createClient()
   const {
@@ -132,17 +134,17 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
       <div className="container-page py-10 sm:py-14">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
-            Browse profiles
+            {t('browse.kicker')}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-maroon sm:text-5xl">
+          <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-5xl">
             {lookingFor === 'male'
-              ? 'Find a groom'
+              ? t('browse.groom.title')
               : lookingFor === 'female'
-                ? 'Find a bride'
-                : 'Find your match'}
+                ? t('browse.bride.title')
+                : t('search.findMatch')}
           </h1>
           <p className="mt-3 text-sm text-stone-600 sm:text-base">
-            Verified Mali Samaj profiles, contact details kept private.
+            {t('search.subtitle')}
           </p>
         </div>
 
@@ -155,7 +157,7 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
           {/* Basic search: bride/groom, age, location — available to everyone.
               The sub-community filter is an ADVANCED filter (server-gated). */}
           <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-[1fr_0.8fr_0.8fr_1fr_auto] lg:items-end">
-            <Field label="Looking for">
+            <Field label={t('home.search.lookingFor')}>
               <div className="flex gap-2">
                 {(['bride', 'groom'] as const).map((v) => (
                   <label key={v} className="cursor-pointer">
@@ -167,19 +169,19 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
                       className="peer sr-only"
                     />
                     <span className="inline-flex items-center justify-center rounded-full border border-white/35 px-4 py-2 text-sm font-semibold text-white transition-colors peer-checked:border-white peer-checked:bg-white peer-checked:text-maroon-deep peer-hover:bg-white/10">
-                      {v === 'bride' ? 'Bride' : 'Groom'}
+                      {v === 'bride' ? t('home.search.bride') : t('home.search.groom')}
                     </span>
                   </label>
                 ))}
               </div>
             </Field>
-            <Field label="Age from">
+            <Field label={t('browse.ageFrom')}>
               <Select name="ageFrom" options={AGE_OPTIONS.map(String)} defaultValue={searchParams?.ageFrom} />
             </Field>
-            <Field label="Age to">
+            <Field label={t('browse.ageTo')}>
               <Select name="ageTo" options={AGE_OPTIONS.map(String)} defaultValue={searchParams?.ageTo} />
             </Field>
-            <Field label="Location">
+            <Field label={t('browse.location')}>
               <Select
                 name="location"
                 options={[...cityOptions]}
@@ -191,7 +193,7 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
               type="submit"
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold-400 px-6 py-2.5 text-sm font-bold text-maroon-deep shadow-lg hover:bg-gold-300 sm:w-auto"
             >
-              <Search className="h-4 w-4" /> Search
+              <Search className="h-4 w-4" /> {t('browse.search')}
             </button>
           </div>
 
@@ -201,7 +203,7 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
           <details className="mt-5 border-t border-white/15 pt-4" open={searchParams?.advanced === '1'}>
             <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-white/80 hover:text-white">
               <span className="inline-flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4" /> Advanced filters
+                <SlidersHorizontal className="h-4 w-4" /> {t('search.advancedFilters')}
                 {!advancedSearch && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-gold-400/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-maroon-deep">
                     <Crown className="h-3 w-3" /> Premium · VIP
@@ -212,9 +214,9 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
             </summary>
             {advancedSearch ? (
               <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label="Sub-community">
+                <Field label={t('home.search.subCommunity')}>
                   <select name="subCommunity" defaultValue={searchParams?.subCommunity ?? ''} className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-4 pr-9 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400">
-                    <option value="">{hierarchy.error ? 'Communities unavailable' : 'Any'}</option>
+                    <option value="">{hierarchy.error ? t('search.communitiesUnavailable') : t('browse.any')}</option>
                     {subGroups.length === 1
                       ? subGroups[0].subs.map((o) => (
                           <option key={o.id} value={o.name}>{o.name}</option>
@@ -228,25 +230,25 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
                         ))}
                   </select>
                 </Field>
-                <Field label="Education">
+                <Field label={t('profile.education')}>
                   <select name="education" defaultValue={searchParams?.education ?? ''} className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-4 pr-9 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400">
-                    <option value="">Any</option>
+                    <option value="">{t('browse.any')}</option>
                     {educationOptions.map((o) => (
                       <option key={o} value={o}>{o}</option>
                     ))}
                   </select>
                 </Field>
-                <Field label="Occupation">
+                <Field label={t('profile.occupation')}>
                   <select name="occupation" defaultValue={searchParams?.occupation ?? ''} className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-4 pr-9 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400">
-                    <option value="">Any</option>
+                    <option value="">{t('browse.any')}</option>
                     {occupationOptions.map((o) => (
                       <option key={o} value={o}>{o}</option>
                     ))}
                   </select>
                 </Field>
-                <Field label="Marital status">
+                <Field label={t('profile.maritalStatus')}>
                   <select name="maritalStatus" defaultValue={searchParams?.maritalStatus ?? ''} className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-4 pr-9 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400">
-                    <option value="">Any</option>
+                    <option value="">{t('browse.any')}</option>
                     {maritalStatusOptions.map((o) => (
                       <option key={o} value={o}>{titleCase(o)}</option>
                     ))}
@@ -257,33 +259,32 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
                   smoking={adv.smoking}
                   drinking={adv.drinking}
                 />
-                <Field label="Min. income">
+                <Field label={t('search.minIncome')}>
                   <select name="minIncome" defaultValue={searchParams?.minIncome ?? ''} className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-4 pr-9 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400">
-                    <option value="">Any</option>
+                    <option value="">{t('browse.any')}</option>
                     {incomeOptions.map((o) => (
                       <option key={o} value={o}>{o}</option>
                     ))}
                   </select>
                 </Field>
-                <Field label="Min height (cm)">
+                <Field label={t('search.minHeight')}>
                   <input name="minHeight" type="number" min="120" max="220" defaultValue={searchParams?.minHeight ?? ''} placeholder="e.g. 150" className="w-full rounded-full border border-white bg-white px-4 py-2.5 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400" />
                 </Field>
-                <Field label="Max height (cm)">
+                <Field label={t('search.maxHeight')}>
                   <input name="maxHeight" type="number" min="120" max="220" defaultValue={searchParams?.maxHeight ?? ''} placeholder="e.g. 175" className="w-full rounded-full border border-white bg-white px-4 py-2.5 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400" />
                 </Field>
-                <Field label="Native place">
+                <Field label={t('profile.nativePlace')}>
                   <input name="nativePlace" type="text" defaultValue={searchParams?.nativePlace ?? ''} placeholder="e.g. Satara" className="w-full rounded-full border border-white bg-white px-4 py-2.5 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400" />
                 </Field>
                 <input type="hidden" name="advanced" value="1" />
               </div>
             ) : (
               <p className="mt-3 max-w-2xl text-sm text-white/70">
-                Filter by sub-community, education, occupation, marital status, diet, smoking,
-                drinking, income, height and native place.{' '}
+                {t('search.upgrade.body')}{' '}
                 <Link href="/packages" className="font-bold text-gold-300 underline underline-offset-2">
-                  Upgrade to Premium or VIP
+                  {t('search.upgrade.link')}
                 </Link>{' '}
-                to use them.
+                {t('search.upgrade.after')}
               </p>
             )}
           </details>
@@ -292,7 +293,7 @@ export default async function SearchPage({ searchParams }: { searchParams?: Para
         {/* results */}
         {error && (
           <p className="mt-10 rounded-xl border border-brand-200 bg-brand-50 px-3 py-2 text-sm text-brand-800">
-            Could not load matches: {error.message}
+            {t('search.loadError')} {error.message}
           </p>
         )}
 
@@ -331,6 +332,7 @@ function Select({
   defaultValue?: string
   icon?: React.ReactNode
 }) {
+  const { t } = getT()
   return (
     <div className="relative">
       {icon ? (
@@ -343,7 +345,7 @@ function Select({
         defaultValue={defaultValue ?? ''}
         className="w-full appearance-none rounded-full border border-white bg-white py-2.5 pl-10 pr-9 text-sm font-medium text-stone-800 outline-none focus:ring-2 focus:ring-gold-400"
       >
-        <option value="">Any</option>
+        <option value="">{t('browse.any')}</option>
         {options.map((o) => (
           <option key={o} value={o}>
             {o}

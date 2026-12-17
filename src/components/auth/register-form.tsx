@@ -269,7 +269,7 @@ export function RegisterForm({ next }: { next?: string } = {}) {
               <Sparkles className="h-3.5 w-3.5" />
               {t('register.panel.kicker')}
             </p>
-            <h1 className="mt-6 font-display text-4xl font-bold leading-tight">{t('register.panel.title')}</h1>
+            <h1 className="mt-6 font-display text-3xl font-bold leading-tight sm:text-4xl">{t('register.panel.title')}</h1>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-brand-100">{t('register.panel.body')}</p>
           </div>
 

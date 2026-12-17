@@ -1,7 +1,6 @@
 import { MessageCircle } from 'lucide-react'
 import { requireAdminPage } from '@/lib/admin/server'
 import { updateWhatsAppConfig } from '@/app/admin/actions'
-import { SUPPORT_WHATSAPP_NUMBER } from '@/lib/contact'
 
 export const metadata = { title: 'Admin · WhatsApp' }
 export const dynamic = 'force-dynamic'
@@ -9,8 +8,11 @@ export const dynamic = 'force-dynamic'
 /**
  * WhatsApp Links (PRD N) — the single source of truth for the operational
  * WhatsApp values: the Join-Community link, the support chat link and the
- * support number. Replaces the hard-coded constants in src/lib/contact.ts,
- * which remain only as a safe fallback when this table is empty/inactive.
+ * support number.
+ *
+ * Only the Join-Community link is published on the public site. The support
+ * number is admin-only and is never rendered to visitors, so that no personal
+ * mobile number appears anywhere on the website.
  */
 export default async function AdminWhatsAppPage() {
   const { admin } = await requireAdminPage()
@@ -28,8 +30,8 @@ export default async function AdminWhatsAppPage() {
   }
   const cfg = (row as WaRow | null) ?? {
     community_link: null,
-    support_link: `https://wa.me/${SUPPORT_WHATSAPP_NUMBER}`,
-    support_number: SUPPORT_WHATSAPP_NUMBER,
+    support_link: null,
+    support_number: null,
     is_active: true,
   }
 
@@ -38,8 +40,9 @@ export default async function AdminWhatsAppPage() {
       <div>
         <h1 className="font-display text-2xl font-bold text-stone-900">WhatsApp Configuration</h1>
         <p className="mt-1 max-w-2xl text-sm text-stone-500">
-          Where these appear: footer chat button, the About → Contact card, the homepage WhatsApp
-          community band and (once you set a community link) the community join button.
+          The Join-Community link appears in the footer, on the About → Contact page and in the
+          homepage community band. The support number is internal only and is never shown to
+          visitors.
         </p>
       </div>
 
@@ -47,9 +50,9 @@ export default async function AdminWhatsAppPage() {
         <label className="block">
           <span className="text-sm font-semibold text-stone-800">Join Community link</span>
           <span className="mt-0.5 block text-xs text-stone-500">
-            The “Join” button on WhatsApp for the community group —
+            The “Join” button on WhatsApp for the community group:
             <span className="font-semibold"> https://chat.whatsapp.com/…</span> (leave empty to
-            hide community buttons and show support chat instead)
+            hide every community button)
           </span>
           <input
             name="community_link"

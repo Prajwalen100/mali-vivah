@@ -630,11 +630,11 @@ export function ProfileWizard() {
       return
     }
     if (photos.length === 0) {
-      setFormError('Add at least one profile photo before publishing — add it below, then publish again.')
+      setFormError('Add at least one profile photo before publishing. Add it below, then publish again.')
       return
     }
     if (!familyPhoto) {
-      setFormError('Add your family photo before publishing — add it below in the family photo block, then publish again.')
+      setFormError('Add your family photo before publishing. Add it below in the family photo block, then publish again.')
       return
     }
     setSaving(true)
@@ -670,7 +670,7 @@ export function ProfileWizard() {
         // profile_photos table policies). This exact message means the write
         // policies have not been installed on the project yet.
         const hint = /row-level security/i.test(error.message)
-          ? ' — the photo storage policies are missing on the database. Run supabase/migrations/20260911130000_photo_storage_policies.sql in the Supabase SQL Editor, then try again.'
+          ? '. The photo storage policies are missing on the database. Run supabase/migrations/20260911130000_photo_storage_policies.sql in the Supabase SQL Editor, then try again.'
           : ''
         setFormError(`[photo] ${error.message}${hint}`)
         return
@@ -792,13 +792,13 @@ export function ProfileWizard() {
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
             {t('profile.kicker')}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-maroon">{t('profile.title')}</h1>
+          <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-4xl">{t('profile.title')}</h1>
           <p className="mt-3 text-sm text-stone-600 sm:text-base">{t('profile.subtitle')}</p>
         </div>
 
         {resumed && (
           <p className="mx-auto mt-6 max-w-2xl rounded-2xl border border-gold-400/50 bg-gold-100/60 px-5 py-3 text-center text-[13px] font-medium text-maroon-deep">
-            Welcome back — we&apos;ve resumed where you left off (
+            Welcome back, we&apos;ve resumed where you left off (
             {t(`profile.step.${step}.label`)}). Use the steps below to jump anywhere.
           </p>
         )}
@@ -1346,8 +1346,8 @@ export function ProfileWizard() {
               </p>
               <p className="mt-1.5 text-white/80">
                 {launchOffer.grant_type === 'demo_24h'
-                  ? 'Full Platinum capabilities for 24 hours — no payment needed.'
-                  : "You've received 30 days of Platinum access free — no payment needed."}
+                  ? 'Full Platinum capabilities for 24 hours, no payment needed.'
+                  : "You've received 30 days of Platinum access free, no payment needed."}
                 {launchOffer.expires_at ? (
                   <>
                     {' '}

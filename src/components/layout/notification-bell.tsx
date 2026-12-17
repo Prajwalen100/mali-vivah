@@ -151,7 +151,7 @@ export function NotificationBell({ userId }: { userId: string }) {
           <ul className="max-h-[min(60vh,26rem)] overflow-y-auto">
             {items.length === 0 && (
               <li className="px-4 py-8 text-center text-sm text-stone-500">
-                Nothing yet — matches, interests and reminders will show up here.
+                Nothing yet. Matches, interests and reminders will show up here.
               </li>
             )}
             {items.map((n) => {

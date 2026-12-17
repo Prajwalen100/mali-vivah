@@ -194,7 +194,7 @@ export function ProfileActions({ profileId }: { profileId: string }) {
     return (
       <div className="space-y-3">
         <p className="rounded-xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-stone-700">
-          You have blocked this member — they cannot see your profile or contact you.
+          You have blocked this member, they cannot see your profile or contact you.
         </p>
         <button
           type="button"
@@ -214,7 +214,7 @@ export function ProfileActions({ profileId }: { profileId: string }) {
     <div className="space-y-3">
       {interest === 'mutual' && (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-900">
-          It&apos;s a mutual match — you both expressed interest in each other.
+          It&apos;s a mutual match, you both expressed interest in each other.
         </p>
       )}
       {interest === 'declined' && (
@@ -283,7 +283,7 @@ export function ProfileActions({ profileId }: { profileId: string }) {
           <textarea
             value={reportDetails}
             onChange={(e) => setReportDetails(e.target.value)}
-            placeholder="Optional — tell us what happened"
+            placeholder="Optional: tell us what happened"
             rows={3}
             className="input w-full resize-none"
             maxLength={2000}
@@ -300,7 +300,7 @@ export function ProfileActions({ profileId }: { profileId: string }) {
       )}
       {reportDone && (
         <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
-          Thank you — our team will review this report.
+          Thank you, our team will review this report.
         </p>
       )}
 
@@ -315,7 +315,7 @@ export function ProfileActions({ profileId }: { profileId: string }) {
         </div>
       )}
       <p className="text-xs text-stone-500">
-        The phone number is revealed only after both sides express interest — and only for
+        The phone number is revealed only after both sides express interest, and only for
         members with an active package.
       </p>
     </div>

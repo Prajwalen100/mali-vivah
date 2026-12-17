@@ -126,7 +126,7 @@ export async function checkSmsCapability(): Promise<SmsCapability> {
     return {
       ok: false,
       code: 'OTP_SMS_UNREACHABLE',
-      detail: 'GoTrue /auth/v1/settings did not answer — SMS capability could not be confirmed.',
+      detail: 'GoTrue /auth/v1/settings did not answer, SMS capability could not be confirmed.',
     }
   }
   if (settings.external && settings.external.phone !== true) {

@@ -11,7 +11,6 @@ import {
   Heart,
   Search,
   Send,
-  Star,
 } from 'lucide-react'
 import { useI18n } from '@/lib/i18n/provider'
 import { LeafSprig } from '@/components/home/ornaments'
@@ -51,33 +50,33 @@ export function HeroSection() {
 
   return (
     <section className="relative overflow-hidden bg-cream">
-      <div className="container-page relative grid items-center gap-12 pb-28 pt-10 sm:pt-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-8 lg:pb-32 lg:pt-16">
+      <div className="container-page relative grid items-center gap-10 pb-14 pt-8 sm:gap-12 sm:pb-20 sm:pt-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-8 lg:pb-24 lg:pt-16">
         {/* ---------- Left: copy ---------- */}
-        <div className="relative z-10 max-w-xl">
+        <div className="relative z-10 mx-auto flex max-w-xl flex-col items-center text-center">
           <p className="text-[13px] font-medium uppercase tracking-[0.38em] text-gold-600">
             {t('home.hero.welcome')}
           </p>
-          <h1 className="mt-3 font-display text-[52px] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-[76px]">
+          <h1 className="mt-3 font-display text-[clamp(2.25rem,11vw,3.25rem)] font-bold leading-[1.02] tracking-tight sm:text-7xl lg:text-[76px]">
             <span className="text-maroon">{t('brand.name')}</span>
             <span className="text-gold-600">{t('brand.tld')}</span>
           </h1>
 
           <div className="mt-6 h-[2px] w-16 bg-gold-500" aria-hidden />
 
-          <h2 className="mt-6 font-display text-[30px] font-medium leading-[1.25] text-ink sm:text-4xl">
+          <h2 className="mt-5 font-display text-[clamp(1.5rem,6.4vw,1.875rem)] font-medium leading-[1.25] text-ink sm:mt-6 sm:text-4xl">
             {t('home.hero.headlineA')}
             <br />
             <span className="font-bold text-maroon">{t('home.hero.headlineB')}</span>
           </h2>
 
-          <p className="mt-4 font-display text-lg italic text-stone-500">
+          <p className="mt-4 font-display text-base italic text-stone-500 sm:text-lg">
             {t('home.hero.sub')}
           </p>
 
-          <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-center">
             <Link
               href="/search"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-maroon px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-maroon/25 transition-all hover:bg-maroon-dark"
+              className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-maroon px-7 py-3.5 text-[15px] font-semibold text-white shadow-lg shadow-maroon/25 transition-all hover:bg-maroon-dark sm:w-auto"
             >
               <Search className="h-[18px] w-[18px]" aria-hidden />
               {t('home.hero.find')}
@@ -85,63 +84,11 @@ export function HeroSection() {
             </Link>
             <Link
               href="/packages"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full border-[1.5px] border-maroon/70 bg-white/70 px-7 py-[13px] text-[15px] font-semibold text-maroon transition-all hover:bg-maroon hover:text-white"
+              className="inline-flex w-full items-center justify-center gap-2.5 rounded-full border-[1.5px] border-maroon/70 bg-white/70 px-7 py-[13px] text-[15px] font-semibold text-maroon transition-all hover:bg-maroon hover:text-white sm:w-auto"
             >
               <Gift className="h-[18px] w-[18px]" aria-hidden />
               {t('home.hero.packages')}
             </Link>
-          </div>
-
-          {/* Attractive Trust Badge: Avatars + 4.9 Rating + Trusted by 1000+ Families */}
-          <div className="mt-9 inline-flex flex-wrap items-center gap-3.5 rounded-2xl border border-gold-400/40 bg-white/85 p-2.5 pr-5 shadow-sm backdrop-blur-sm sm:rounded-full">
-            {/* Overlapping member avatars cluster */}
-            <div className="flex -space-x-2.5 overflow-hidden pl-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/profiles/bride-1.jpg"
-                alt="Member"
-                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/profiles/groom-1.jpg"
-                alt="Member"
-                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/profiles/bride-2.jpg"
-                alt="Member"
-                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/profiles/groom-2.jpg"
-                alt="Member"
-                className="inline-block h-9 w-9 rounded-full object-cover ring-2 ring-white"
-              />
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold-400 text-[10.5px] font-black tracking-tight text-maroon-deep ring-2 ring-white shadow-sm">
-                +1k
-              </span>
-            </div>
-
-            {/* Stars & Trust Text */}
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="flex items-center gap-0.5">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" aria-hidden />
-                  ))}
-                </span>
-                <span className="rounded-full bg-amber-100/80 px-2 py-0.5 text-[11.5px] font-black text-amber-900 ring-1 ring-amber-300/70">
-                  4.9 / 5.0
-                </span>
-              </div>
-              <p className="mt-0.5 text-[13.5px] font-bold text-ink">
-                {t('home.hero.trustedBy')}{' '}
-                <span className="font-medium text-stone-500">· {t('home.hero.ratingSub')}</span>
-              </p>
-            </div>
           </div>
         </div>
 
@@ -151,15 +98,15 @@ export function HeroSection() {
             {/* soft halo behind */}
             <div
               aria-hidden
-              className="absolute inset-0 scale-[1.04] rounded-[130px_170px_120px_160px] bg-cream-deeper/70 shadow-inner"
+              className="absolute inset-0 scale-[1.04] rounded-[90px_120px_84px_112px] bg-cream-deeper/70 shadow-inner sm:rounded-[130px_170px_120px_160px]"
             />
             <div
               aria-hidden
-              className="absolute -inset-3 rounded-[136px_176px_126px_166px] border border-gold-400/50"
+              className="absolute -inset-2 rounded-[96px_126px_90px_118px] border border-gold-400/50 sm:-inset-3 sm:rounded-[136px_176px_126px_166px]"
             />
 
             {/* portrait with organic curve matching reference */}
-            <div className="absolute inset-0 overflow-hidden rounded-[130px_170px_120px_160px] shadow-2xl shadow-maroon/15 ring-8 ring-white/50">
+            <div className="absolute inset-0 overflow-hidden rounded-[90px_120px_84px_112px] shadow-2xl shadow-maroon/15 ring-4 ring-white/50 sm:rounded-[130px_170px_120px_160px] sm:ring-8">
               <Image
                 src="/images/hero-couple.jpg"
                 alt="Smiling Mali bride and groom in traditional wedding attire"
@@ -171,9 +118,9 @@ export function HeroSection() {
             </div>
 
             {/* leaf decorations */}
-            <LeafSprig className="pointer-events-none absolute -top-8 left-[22%] h-24 w-12 -rotate-12 opacity-80" />
-            <LeafSprig className="pointer-events-none absolute -left-9 top-[40%] h-28 w-14 -rotate-[24deg] opacity-70" />
-            <LeafSprig className="pointer-events-none absolute -bottom-5 right-[16%] h-24 w-12 rotate-[150deg] opacity-70" />
+            <LeafSprig className="pointer-events-none absolute -top-8 left-[22%] hidden h-24 w-12 -rotate-12 opacity-80 sm:block" />
+            <LeafSprig className="pointer-events-none absolute -left-9 top-[40%] hidden h-28 w-14 -rotate-[24deg] opacity-70 sm:block" />
+            <LeafSprig className="pointer-events-none absolute -bottom-5 right-[16%] hidden h-24 w-12 rotate-[150deg] opacity-70 sm:block" />
             <LeafSprig className="pointer-events-none absolute -right-6 bottom-[20%] hidden h-20 w-10 rotate-[70deg] opacity-65 xl:block" />
 
             {/* floating cards (desktop) - positioned cleanly outside faces with clear headroom */}

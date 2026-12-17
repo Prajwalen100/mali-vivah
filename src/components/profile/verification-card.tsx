@@ -99,7 +99,7 @@ export function VerificationCard({
         )
         return
       }
-      setInfo(type === 'photo' ? 'Selfie submitted — usually reviewed within a day.' : 'Document submitted — usually reviewed within a day.')
+      setInfo(type === 'photo' ? 'Selfie submitted, usually reviewed within a day.' : 'Document submitted, usually reviewed within a day.')
       router.refresh()
     } catch {
       setError('Something went wrong. Please try again.')
@@ -198,7 +198,7 @@ export function VerificationCard({
       setOtp('')
       setDelivery(null)
       setWarn(null)
-      setInfo('Verification successful — your mobile number is now verified.')
+      setInfo('Verification successful, your mobile number is now verified.')
       router.refresh()
     } catch {
       setError('Could not verify the code. Please try again.')
@@ -270,7 +270,7 @@ export function VerificationCard({
                 <div className="space-y-2">
                   {delivery === 'simulated' && (
                     <p className="rounded-lg bg-amber-50 px-3 py-1.5 text-[11px] font-semibold text-amber-800">
-                      Test SMS provider — no real message was delivered.
+                      Test SMS provider, no real message was delivered.
                     </p>
                   )}
                   <div className="flex flex-wrap items-center gap-2">
@@ -321,7 +321,7 @@ export function VerificationCard({
               <p className="mt-2 text-xs">
                 {reason === 'not_published' || reason === 'profile_incomplete'
                   ? 'Publish your profile first, then request verification for the green badge.'
-                  : 'Submit a fresh selfie — our team compares it with your profile photos and approves the verified badge.'}
+                  : 'Submit a fresh selfie. Our team compares it with your profile photos and approves the verified badge.'}
               </p>
               <label className="btn-secondary mt-3 inline-flex cursor-pointer items-center gap-2 !py-2 text-xs">
                 {busy === 'photo' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
@@ -342,7 +342,7 @@ export function VerificationCard({
           )}
           {!verified && pending.photo && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-              <Clock className="h-3.5 w-3.5" /> Under review — usually within a day.
+              <Clock className="h-3.5 w-3.5" /> Under review, usually within a day.
             </p>
           )}
         </div>
@@ -361,7 +361,7 @@ export function VerificationCard({
             <>
               <p className="mt-2 text-xs">
                 You can also submit a government ID (Aadhaar, PAN or passport) for additional
-                verification. The document stays private — only our review team can see it.
+                verification. The document stays private, only our review team can see it.
               </p>
               <label className="btn-secondary mt-3 inline-flex cursor-pointer items-center gap-2 !py-2 text-xs">
                 {busy === 'id_document' ? <Loader2 className="h-4 w-4 animate-spin" /> : <IdCard className="h-4 w-4" />}
@@ -382,7 +382,7 @@ export function VerificationCard({
           )}
           {!verified && pending.id_document && (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-              <Clock className="h-3.5 w-3.5" /> Under review — usually within a day.
+              <Clock className="h-3.5 w-3.5" /> Under review, usually within a day.
             </p>
           )}
         </div>

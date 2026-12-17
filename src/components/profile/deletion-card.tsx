@@ -40,7 +40,7 @@ export function DeletionCard() {
       <div className="card p-6">
         <h2 className="font-display text-lg font-bold text-maroon">Account deleted</h2>
         <p className="mt-2 text-sm text-stone-600">
-          Everything tied to this account — profile, photos, matches and history — has been
+          Everything tied to this account (profile, photos, matches and history) has been
           permanently erased. We&apos;re sorry to see you go.
         </p>
       </div>
@@ -56,7 +56,7 @@ export function DeletionCard() {
       {!open ? (
         <>
           <p className="mt-2 text-xs text-stone-600">
-            Permanently erases your profile, photos, matches and history from our database —
+            Permanently erases your profile, photos, matches and history from our database
             immediately, with no cooling-off period and no undo.
           </p>
           <button
@@ -76,7 +76,7 @@ export function DeletionCard() {
             <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-stone-600">
               <li>Your login, profile, photos and partner preferences are removed.</li>
               <li>Interests, matches, messages, blocks and notifications are deleted.</li>
-              <li>Paid time left on a package is forfeited — refunds go through support.</li>
+              <li>Paid time left on a package is forfeited, refunds go through support.</li>
               <li>Payment records are kept in anonymised form for accounts; they are no longer linked to you.</li>
             </ul>
           </div>

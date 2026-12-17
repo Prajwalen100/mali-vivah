@@ -38,7 +38,7 @@ export async function SuccessStoriesSection() {
           </p>
           <h2 className="mt-4 font-display text-3xl font-bold sm:text-4xl">Success Stories</h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-white/70">
-            Couples from the Mali Samaj who found each other on Mali Vivah — shared with their
+            Couples from the Mali Samaj who found each other on Mali Vivah, shared with their
             permission.
           </p>
         </div>

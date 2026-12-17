@@ -4,6 +4,10 @@ const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // `xs` covers the step from a 320px phone to a roomier 400px+ one.
+      screens: {
+        xs: '400px',
+      },
       colors: {
         brand: {
           50: '#fdf3f3', 100: '#fce7e7', 200: '#f9d0d2', 300: '#f4aab0',

@@ -101,7 +101,7 @@ export async function deleteMyAccount(): Promise<DeleteAccountResult> {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return { ok: false, error: 'You are signed out — please sign in again.' }
+  if (!user) return { ok: false, error: 'You are signed out, please sign in again.' }
 
   // Hide + anonymise + detach FIRST, as the signed-in member. The RPC has
   // no user_id argument — it always acts on auth.uid() — so a crafted call
@@ -157,7 +157,7 @@ export async function updateMyPrivacySettings(
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) return { ok: false, error: 'You are signed out — please sign in again.' }
+  if (!user) return { ok: false, error: 'You are signed out, please sign in again.' }
 
   const { data, error } = await supabase.rpc('update_my_privacy_settings', {
     p_settings: patch as Json,
@@ -180,7 +180,7 @@ export async function unblockMember(formData: FormData): Promise<void> {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-  if (!user) throw new Error('You are signed out — please sign in again.')
+  if (!user) throw new Error('You are signed out, please sign in again.')
 
   const blockId = Number(formData.get('block_id'))
   if (!Number.isFinite(blockId)) throw new Error('Invalid request.')

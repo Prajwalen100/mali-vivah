@@ -126,7 +126,7 @@ export function fallbackPackages() {
       id: -2,
       slug: 'premium-6-month',
       name: 'Premium · 6 Months',
-      description: 'Our most popular plan — more visibility, more connections.',
+      description: 'Our most popular plan: more visibility, more connections.',
       price_inr: 2499,
       duration_days: 180,
       features: [

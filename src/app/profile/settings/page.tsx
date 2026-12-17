@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from '@/lib/env'
 import { PrivacySettingsCard } from '@/components/profile/privacy-settings-card'
 import { unblockMember } from '@/app/profile/actions'
 import type { MatrimonyProfile } from '@/lib/supabase/database.types'
+import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = { title: 'Settings & Privacy' }
 export const dynamic = 'force-dynamic'
@@ -30,6 +31,7 @@ export const dynamic = 'force-dynamic'
  * table is owner-readable), but every entry is actionable via Unblock.
  */
 export default async function SettingsPage() {
+  const { t, locale } = getT()
   if (!isSupabaseConfigured) redirect('/login')
   const supabase = createClient()
   const {
@@ -60,17 +62,16 @@ export default async function SettingsPage() {
             href="/profile"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-maroon hover:text-maroon-dark"
           >
-            <ArrowLeft className="h-4 w-4" /> Back to My Profile
+            <ArrowLeft className="h-4 w-4" /> {t('settings.back')}
           </Link>
           <p className="mt-6 text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
-            Your controls
+            {t('settings.kicker')}
           </p>
           <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-4xl">
-            Settings &amp; privacy
+            {t('settings.title')}
           </h1>
           <p className="mt-3 text-sm text-stone-600">
-            Choose what other members can see on your profile. Changing a setting takes effect
-            immediately for new profile views.
+            {t('settings.subtitle')}
           </p>
 
           <PrivacySettingsCard
@@ -86,15 +87,14 @@ export default async function SettingsPage() {
           <div className="card mt-6 p-6 sm:p-8">
             <div className="flex items-center gap-2">
               <UserX className="h-5 w-5 text-brand-600" aria-hidden />
-              <h2 className="font-display text-lg font-bold text-maroon">Blocked members</h2>
+              <h2 className="font-display text-lg font-bold text-maroon">{t('settings.blocked.title')}</h2>
             </div>
             <p className="mt-1 text-sm text-stone-500">
-              Blocked members cannot find you, view your profile or message you — and you will
-              not see them either. Unblocking is instant.
+              {t('settings.blocked.body')}
             </p>
             {(blocks ?? []).length === 0 ? (
               <p className="mt-4 rounded-2xl bg-stone-50 px-4 py-3.5 text-sm text-stone-500">
-                You haven&apos;t blocked anyone.
+                {t('settings.blocked.empty')}
               </p>
             ) : (
               <ul className="mt-4 space-y-2.5">
@@ -104,10 +104,10 @@ export default async function SettingsPage() {
                     className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200 px-4 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-stone-900">Blocked member</p>
+                      <p className="truncate text-sm font-bold text-stone-900">{t('settings.blocked.member')}</p>
                       <p className="text-xs text-stone-400">
-                        Blocked{' '}
-                        {new Date(b.created_at).toLocaleDateString('en-IN', {
+                        {t('settings.blocked.on')}{' '}
+                        {new Date(b.created_at).toLocaleDateString(locale === 'mr' ? 'mr-IN' : 'en-IN', {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric',
@@ -120,7 +120,7 @@ export default async function SettingsPage() {
                         type="submit"
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-300 px-4 py-1.5 text-xs font-bold text-stone-700 hover:border-brand-400 hover:text-brand-700"
                       >
-                        Unblock
+                        {t('settings.unblock')}
                       </button>
                     </form>
                   </li>

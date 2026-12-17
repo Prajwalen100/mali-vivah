@@ -137,10 +137,10 @@ export function statusBadgeClass(status: ProfileStatus | null | undefined): stri
 
 export const VISIBILITY_REASON_LABELS: Record<string, string> = {
   public: 'Publicly visible',
-  activating: 'Paid — not published yet',
-  not_published: 'Complete draft — never published',
+  activating: 'Paid, not published yet',
+  not_published: 'Complete draft, never published',
   profile_incomplete: 'Profile incomplete',
-  membership_required: 'Approved — free member (needs a paid plan)',
+  membership_required: 'Approved, free member (needs a paid plan)',
   membership_expired: 'Membership expired',
   pending_review: 'Waiting for approval',
   suspended: 'Suspended by admin',
@@ -180,9 +180,9 @@ const FRIENDLY: { test: RegExp; text: (rest: string) => string }[] = [
   { test: /^BOOST_ALREADY_ACTIVE/, text: () => 'This member already has an active boost.' },
   {
     test: /^BOOST_CONFIG_(MISSING|INVALID)/,
-    text: () => 'Boost duration is not configured — set it under Admin → Boosts first.',
+    text: () => 'Boost duration is not configured, set it under Admin → Boosts first.',
   },
-  { test: /^PROFILE_INCOMPLETE/, text: (rest) => `Profile is incomplete — missing: ${rest || 'required details'}.` },
+  { test: /^PROFILE_INCOMPLETE/, text: (rest) => `Profile is incomplete, missing: ${rest || 'required details'}.` },
   { test: /^MEMBERSHIP_EXPIRED/, text: (rest) => rest || 'The membership has expired.' },
   { test: /^PAID_MEMBERSHIP_REQUIRED/, text: () => 'This member needs a paid membership for that.' },
   { test: /^ADMIN_SELF_ACTION/, text: (rest) => rest || 'You cannot perform that action on your own account.' },
@@ -191,7 +191,7 @@ const FRIENDLY: { test: RegExp; text: (rest: string) => string }[] = [
   {
     test: /^PROMOTIONAL_ENTITLEMENT/,
     text: () =>
-      'Promotional Platinum launch grants are free, not paid memberships — let them expire, or reset the campaign under Admin → Launch offer.',
+      'Promotional Platinum launch grants are free, not paid memberships, let them expire, or reset the campaign under Admin → Launch offer.',
   },
   { test: /^SUBSCRIPTION_NOT_FOUND/, text: () => 'That subscription does not belong to this member.' },
   { test: /^COMMUNITY_(MISMATCH|INACTIVE|INVALID)/, text: (rest) => rest || 'Community selection is invalid.' },
@@ -210,7 +210,7 @@ export function friendlyAdminError(message: string): string {
     if (f.test.test(raw)) return f.text(rest)
   }
   if (m && rest) return rest.charAt(0).toUpperCase() + rest.slice(1)
-  if (/permission denied/i.test(raw)) return 'Permission denied — sign in as an administrator.'
+  if (/permission denied/i.test(raw)) return 'Permission denied, sign in as an administrator.'
   if (/duplicate key.*profiles_mobile/i.test(raw)) return 'Another member already uses that mobile number.'
   if (/profiles_full_name_len/i.test(raw)) return 'Name must be between 2 and 80 characters.'
   if (/partner_prefs_age_order/i.test(raw)) return 'Minimum age must not exceed maximum age.'
@@ -251,16 +251,16 @@ export function isRevocationReason(value: string): value is RevocationReason {
 /** Short human text for the notice codes the actions redirect with. */
 export const NOTICE_TEXT: Record<string, string> = {
   suspended: 'Profile suspended. It is no longer discoverable anywhere; membership data is untouched.',
-  unsuspended: 'Suspension lifted — status restored from the member’s actual membership.',
+  unsuspended: 'Suspension lifted, status restored from the member’s actual membership.',
   hidden: 'Admin hold placed. The profile is hidden from Browse, Search, matches and featured; status and membership are unchanged.',
   unhidden: 'Admin hold lifted.',
   reactivated: 'Profile reactivated according to its real membership state.',
-  reactivate_noop: 'Nothing to reactivate — see the visibility panel for what this member still needs.',
+  reactivate_noop: 'Nothing to reactivate, see the visibility panel for what this member still needs.',
   approved: 'Profile approved.',
   rejected: 'Profile sent back to the member with your note.',
   edited: 'Profile changes saved.',
   edit_noop: 'No changes were made.',
-  verified: 'Verified badge granted (verification only — payment and visibility are unaffected).',
+  verified: 'Verified badge granted (verification only, payment and visibility are unaffected).',
   unverified: 'Verified badge removed.',
   featured: 'Profile featured on the homepage.',
   unfeatured: 'Profile removed from the homepage.',
@@ -268,7 +268,7 @@ export const NOTICE_TEXT: Record<string, string> = {
   revoked:
     'Membership revoked. The paid entitlement is gone and the profile left the directory; the payment record (Razorpay order, payment id and amount) is untouched.',
   revoked_kept_access:
-    'That membership was revoked, but the member still holds another live entitlement — paid access and visibility continue until it ends. The payment record is untouched.',
+    'That membership was revoked, but the member still holds another live entitlement, paid access and visibility continue until it ends. The payment record is untouched.',
   boosted: 'Support boost granted for the configured duration.',
   photo_removed: 'Photo removed. The member has been notified.',
   deleted: 'Member account permanently deleted.',

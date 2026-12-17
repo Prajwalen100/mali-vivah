@@ -5,6 +5,7 @@ import { Crown, Eye, Lock } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { isSupabaseConfigured } from '@/lib/env'
 import { maskName } from '@/lib/profile/mask'
+import { getT } from '@/lib/i18n/server'
 
 export const metadata: Metadata = { title: 'Who viewed me' }
 export const dynamic = 'force-dynamic'
@@ -21,6 +22,7 @@ export const dynamic = 'force-dynamic'
  * details are ever selected; this list only says who looked, and when.
  */
 export default async function ProfileViewsPage() {
+  const { t, locale } = getT()
   if (!isSupabaseConfigured) redirect('/login')
   const supabase = createClient()
   const {
@@ -56,29 +58,27 @@ export default async function ProfileViewsPage() {
       <div className="container-page py-10 sm:py-14">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
-            <Eye className="mr-1 inline h-4 w-4" /> Insights
+            <Eye className="mr-1 inline h-4 w-4" /> {t('views.kicker')}
           </p>
-          <h1 className="mt-3 font-display text-4xl font-bold text-maroon sm:text-5xl">
-            Who viewed your profile
+          <h1 className="mt-3 font-display text-3xl font-bold text-maroon sm:text-5xl">
+            {t('views.title')}
           </h1>
         </div>
 
         {!allowed ? (
           <div className="mx-auto mt-10 max-w-2xl rounded-[26px] border border-gold-400/60 bg-white p-8 text-center shadow-card-float">
             <Lock className="mx-auto h-8 w-8 text-gold-600" />
-            <h2 className="mt-3 font-display text-xl font-bold text-maroon">Premium · VIP benefit</h2>
+            <h2 className="mt-3 font-display text-xl font-bold text-maroon">{t('views.locked.title')}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-stone-600">
-              Knowing who looked at your profile is part of the Premium and VIP plans. Upgrade to
-              see every visitor, timestamped.
+              {t('views.locked.body')}
             </p>
             <Link href="/packages" className="btn-primary mt-5">
-              <Crown className="h-4 w-4" /> View packages
+              <Crown className="h-4 w-4" /> {t('views.viewPackages')}
             </Link>
           </div>
         ) : views.length === 0 ? (
           <div className="mx-auto mt-10 max-w-2xl rounded-2xl border border-stone-200 bg-white/70 px-6 py-10 text-center text-sm text-stone-600">
-            Nobody has viewed your profile yet. Boost your profile to increase its visibility in
-            search.
+            {t('views.empty')}
           </div>
         ) : (
           <ul className="mx-auto mt-10 max-w-2xl divide-y divide-stone-100 rounded-[26px] bg-white shadow-card-float ring-1 ring-stone-100">
@@ -92,8 +92,8 @@ export default async function ProfileViewsPage() {
                   {maskName(v.profiles?.full_name ?? 'Member')}
                 </span>
                 <span className="text-xs text-stone-500">
-                  Viewed your profile ·{' '}
-                  {new Date(v.viewed_at).toLocaleDateString('en-IN', {
+                  {t('views.viewedYourProfile')} ·{' '}
+                  {new Date(v.viewed_at).toLocaleDateString(locale === 'mr' ? 'mr-IN' : 'en-IN', {
                     day: 'numeric',
                     month: 'short',
                     hour: '2-digit',
@@ -105,7 +105,7 @@ export default async function ProfileViewsPage() {
                 href={`/profile/${v.viewer_id}`}
                 className="rounded-full bg-maroon px-4 py-1.5 text-xs font-bold text-white hover:bg-maroon-dark"
               >
-                View
+                {t('interests.view')}
               </Link>
             </li>
           ))}

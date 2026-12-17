@@ -35,13 +35,13 @@ export function FeaturedCarousel({ cards }: { cards: FeaturedCard[] }) {
 
   return (
     <section id="featured-profiles" className="relative overflow-hidden bg-cream">
-      <div className="container-page relative py-20 sm:py-24">
+      <div className="container-page relative pb-16 pt-4 sm:pb-20 sm:pt-6">
         {/* heading */}
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-[13px] font-semibold uppercase tracking-[0.34em] text-gold-700">
             {t('home.featured.kicker')}
           </p>
-          <h2 className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
             <span className="text-maroon">{t('home.featured.titleA')}</span>{' '}
             <span className="text-gold-600">{t('home.featured.titleB')}</span>
           </h2>

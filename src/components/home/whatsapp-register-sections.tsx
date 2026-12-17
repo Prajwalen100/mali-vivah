@@ -1,4 +1,4 @@
-import { getSiteContent, getWhatsAppConfig, supportWhatsappLink, type WhatsAppConfig } from '@/lib/site-config'
+import { getSiteContent, getWhatsAppConfig, type WhatsAppConfig } from '@/lib/site-config'
 
 export const dynamic = 'force-dynamic'
 
@@ -6,23 +6,26 @@ export const dynamic = 'force-dynamic'
  * WhatsApp community CTA band (PRD AF + N).
  *
  * Link + copy are database-driven: an admin can set the Join-Community link
- * from /admin/whatsapp and the section text from /admin/content. Until they
- * do, the section falls back to the support chat (always available) and the
- * built-in copy — so the band is never empty and never shows a dead link.
+ * from /admin/whatsapp and the section text from /admin/content. The band
+ * renders only when a community link is configured, so the site never shows
+ * a dead link or exposes a personal number.
  */
 export async function WhatsAppCommunitySection() {
   const [wa, block] = await Promise.all([getWhatsAppConfig(), getSiteContent('whatsapp_community')])
 
-  const title = block?.title && block.title.trim() ? block.title : 'Join the Mali Vivah WhatsApp Community'
-  const body = block?.body && block.body.trim() ? block.body : 'Guidance, announcements and community events — all in one place. No spam, ever.'
+  const link = wa.communityLink
+  if (!link) return null
 
-  const link = wa.communityLink ?? supportWhatsappLink(wa, 'Namaskar, I would like to join the Mali Vivah WhatsApp community.')
-  const isCommunity = Boolean(wa.communityLink)
+  const title = block?.title && block.title.trim() ? block.title : 'Join the Mali Vivah WhatsApp Community'
+  const body =
+    block?.body && block.body.trim()
+      ? block.body
+      : 'Guidance, announcements and community events, all in one place. No spam, ever.'
 
   return (
     <section className="bg-gold-100/60">
-      <div className="container-page py-14 sm:py-16">
-        <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-[28px] bg-maroon-deep px-8 py-10 text-center text-white shadow-2xl shadow-maroon/30 sm:flex-row sm:justify-between sm:text-left">
+      <div className="container-page py-16 sm:py-20">
+        <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 rounded-[24px] bg-maroon-deep px-5 py-8 text-center text-white shadow-2xl shadow-maroon/30 sm:rounded-[28px] sm:flex-row sm:justify-between sm:px-8 sm:py-10 sm:text-left">
           <div className="max-w-xl">
             <span className="inline-grid h-12 w-12 place-items-center rounded-full bg-[#25d366] shadow-md">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className="h-6 w-6 text-white">
@@ -32,16 +35,16 @@ export async function WhatsAppCommunitySection() {
             <h2 className="mt-4 font-display text-2xl font-bold sm:text-3xl">{title}</h2>
             <p className="mt-2 text-sm text-white/75">{body}</p>
             <p className="mt-2 text-[11px] uppercase tracking-[0.18em] text-gold-300/80">
-              {isCommunity ? 'Community group' : 'Chat with our team'}
+              Community group
             </p>
           </div>
           <a
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#25d366] px-7 py-3.5 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02]"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#25d366] px-7 py-3.5 text-sm font-bold text-white shadow-lg transition-transform hover:scale-[1.02] sm:w-auto"
           >
-            {isCommunity ? 'Join on WhatsApp' : 'Chat on WhatsApp'}
+            Join on WhatsApp
           </a>
         </div>
       </div>
@@ -50,7 +53,7 @@ export async function WhatsAppCommunitySection() {
 }
 
 /**
- * Register CTA band (PRD AF) — the conversion close at the bottom of the
+ * Register CTA band (PRD AF): the conversion close at the bottom of the
  * homepage. Copy is database-backed (key: home_register_cta) with built-in
  * fallback. Free registration is the entry to everything else.
  */
@@ -76,13 +79,13 @@ export async function RegisterCtaSection() {
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href="/register"
-              className="inline-flex items-center justify-center rounded-full bg-maroon px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-maroon/25 hover:bg-maroon-dark"
+              className="inline-flex w-full items-center justify-center rounded-full bg-maroon px-8 py-3.5 text-sm font-bold text-white shadow-lg shadow-maroon/25 hover:bg-maroon-dark sm:w-auto"
             >
               Register free
             </a>
             <a
               href="/packages"
-              className="inline-flex items-center justify-center rounded-full border border-maroon/30 bg-white px-8 py-3.5 text-sm font-bold text-maroon hover:bg-white/70"
+              className="inline-flex w-full items-center justify-center rounded-full border border-maroon/30 bg-white px-8 py-3.5 text-sm font-bold text-maroon hover:bg-white/70 sm:w-auto"
             >
               See packages
             </a>
