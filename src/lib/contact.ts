@@ -12,6 +12,11 @@ export const SOCIAL_LINKS = {
   instagram:
     'https://www.instagram.com/mali.vivah?vrfl=MWVueXhwZmUxbWVhOA%3D%3D&utm_source=qr',
   facebook: 'https://www.facebook.com/share/1NH4wmzhGW/?mibextid=wwXIfr',
+  /**
+   * Public WhatsApp community invite. Used in the footer when an admin has
+   * not set a community link in the database.
+   */
+  whatsappCommunity: 'https://chat.whatsapp.com/JtHPauEyjN2Lkrxs8R1tpl',
 } as const
 
 export function supportMailto(subject: string): string {
